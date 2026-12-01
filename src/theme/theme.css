@@ -1,0 +1,1643 @@
+@import "./tokens.css";
+
+/* Map the XRAY palette onto the native Rspress navigation and docs components. */
+html:root {
+  --rp-font-family-base: var(--xr-font-sans);
+  --rp-font-family-mono: var(--xr-font-mono);
+  --rp-c-brand: var(--xr-link);
+  --rp-c-brand-light: var(--xr-action-hover);
+  --rp-c-brand-lighter: var(--xr-orange-200);
+  --rp-c-brand-dark: var(--xr-link-hover); /* Rspress draws hover and active text with it */
+  --rp-c-brand-darker: var(--xr-orange-800);
+  --rp-c-brand-tint: var(--xr-wash);
+  --rp-c-bg: var(--xr-canvas);
+  --rp-c-bg-soft: var(--xr-surface);
+  --rp-c-bg-mute: var(--xr-chip);
+  --rp-c-bg-alt: var(--xr-panel);
+  --rp-c-divider: var(--xr-border-strong);
+  --rp-c-divider-light: var(--xr-border);
+  --rp-c-text-0: var(--xr-fg);
+  --rp-c-text-1: var(--xr-fg);
+  --rp-c-text-2: var(--xr-fg-secondary);
+  --rp-c-text-3: var(--xr-fg-muted);
+  --rp-c-text-4: var(--xr-fg-disabled);
+  --rp-c-link: var(--xr-link);
+  --rp-radius: var(--xr-radius-panel);
+  --rp-radius-small: var(--xr-radius);
+  --rp-radius-large: var(--xr-radius-panel);
+  --rp-sidebar-width: 265px;
+  --spectre-content-width: 768px;
+  --spectre-layout-gutter: 24px;
+  --spectre-header-height: 64px;
+  --spectre-tabs-height: 0px;
+  /* Native sidebar, outline, and anchor offsets include both fixed rows. */
+  --rp-nav-height: calc(var(--spectre-header-height) + var(--spectre-tabs-height));
+  --spectre-sidebar-bg: var(--xr-surface);
+  --spectre-sidebar-item: var(--xr-fg-secondary);
+  --spectre-sidebar-header: var(--xr-fg-muted);
+  --spectre-symbol-color: var(--xr-brand);
+  --spectre-external-link-icon: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20fill='none'%20viewBox='0%200%2024%2024'%20stroke='%23000'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='m12%205-7%207%207%207M5%2012h14'/%3E%3C/svg%3E");
+  --rp-content-padding-x: 48px;
+  --rp-content-padding-y: 64px;
+  --rp-outline-width: 200px;
+  --rp-sidebar-margin-left: 0px;
+  --rp-outline-margin-right: 0px;
+  --rp-code-block-bg: var(--xr-surface);
+  --rp-code-block-color: var(--xr-fg);
+  --rp-code-title-bg: var(--xr-chip);
+  --rp-code-block-border: 1px solid var(--xr-border);
+  --rp-code-block-shadow: none;
+  --rp-shadow-1: none;
+  --rp-shadow-2: none;
+  --rp-shadow-3: none;
+  --rp-shadow-4: none;
+  --rp-shadow-5: none;
+}
+
+html:root:is(.rp-dark, .dark) {
+  --spectre-symbol-color: var(--xr-link);
+  --rp-c-brand-light: var(--xr-link-hover);
+}
+
+html,
+body {
+  font-family: var(--xr-font-sans);
+  background: var(--xr-canvas);
+}
+
+/* The visual reference uses surface steps and hairlines instead of shadows. */
+*,
+*::before,
+*::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html:root:has(.spectre-section-tabs) {
+  --spectre-header-height: 56px;
+  --spectre-tabs-height: 40px;
+}
+
+html .rp-nav {
+  height: var(--spectre-header-height);
+  padding-inline: var(--spectre-layout-gutter);
+  background: var(--xr-canvas);
+  border-bottom-color: var(--xr-border);
+}
+
+html .rp-nav:has(+ .spectre-section-tabs) {
+  border-bottom-width: 0;
+}
+
+.spectre-section-tabs {
+  position: sticky;
+  top: calc(var(--spectre-header-height) + var(--rp-banner-height, 0px));
+  z-index: calc(var(--rp-z-index-nav) - 1);
+  flex-shrink: 0;
+  width: 100%;
+  height: var(--spectre-tabs-height);
+  box-sizing: border-box;
+  background: var(--xr-canvas);
+  border-bottom: 1px solid var(--xr-border);
+}
+
+.spectre-section-tabs__inner {
+  display: flex;
+  gap: 24px;
+  width: calc(100% - 2 * var(--spectre-layout-gutter));
+  max-width: none;
+  height: 100%;
+  margin-inline: auto;
+  overflow-x: auto;
+}
+
+html .spectre-section-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-bottom: 2px solid transparent;
+  color: var(--xr-fg-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.spectre-section-tab svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+html .spectre-section-tab:hover {
+  color: var(--xr-fg-secondary);
+}
+
+html .spectre-section-tab[aria-current="page"] {
+  color: var(--xr-link);
+  border-bottom-color: var(--xr-link);
+}
+
+/* Navigation rails follow the viewport edges; prose keeps a readable measure. */
+html .rp-doc-layout__container,
+html .rp-doc-layout__menu {
+  width: calc(100% - 2 * var(--spectre-layout-gutter));
+  max-width: none;
+  margin-inline: auto;
+}
+
+html .rp-doc-layout__doc {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+
+html .rp-doc-layout__doc-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--spectre-content-width) + 2 * var(--rp-content-padding-x));
+  margin-inline: auto;
+  font-size: 16px;
+}
+
+html .rp-doc-layout__doc-container .rp-doc {
+  font-size: 16px;
+}
+
+@media (min-width: 1280px) {
+  html .rp-doc-layout__outline {
+    flex: 0 0 var(--rp-outline-width);
+  }
+}
+
+/* The logo: the XRAY wordmark, black on light and white on dark, with its orange ray (an image per theme, 146 units
+   tall: the ray starts on the Y's right side and rises from the baseline to a tip 52 above the letters; the letters
+   fill the bottom 94), then the product name as text inside the same logo box (NavTitle.tsx), so they are one unit.
+   The image ends on the ray's edge and the name starts there: there is no space around the ray. The box is a flex row
+   aligned on baselines: the image offers its bottom edge, the wordmark's baseline, and the name sits on it. */
+html .rp-nav__title__link {
+  min-height: 44px;
+  gap: 0;
+  color: var(--xr-fg);
+  line-height: 1;
+}
+
+/* The logo does not dim under the pointer: it is the mark, not a control that needs a hover state. */
+html .rp-nav__title__link:hover {
+  opacity: 1;
+}
+
+html .rp-nav__title__logo {
+  --wiki-logo-h: 23px;
+  position: relative;
+  top: -3px; /* the bar centers the whole image, ray tip included; this centers the letters on the bar's text (Back to Wiki) */
+  display: flex;
+  align-items: baseline; /* the image (tallest, unmoved) offers its bottom edge as the baseline; the name sits on it */
+  margin-right: 0;
+  line-height: 1;
+}
+
+html .rp-nav__title__logo-image {
+  width: auto;
+  height: var(--wiki-logo-h);
+}
+
+html .rp-nav__title__suffix {
+  margin-left: 0; /* the name starts on the ray's own edge */
+  color: var(--xr-fg);
+  font: 650 calc(var(--wiki-logo-h) * 17 / 23)/1 var(--xr-font-sans); /* 17px beside the 23px logo */
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  html .rp-nav__title__suffix {
+    font-size: 13px;
+  }
+}
+
+/* Reuse the Back to Wiki arrow, rotated to mark external destinations. */
+html .rp-nav-menu a[target="_blank"]::after,
+html .rp-sidebar-item.rp-link[target="_blank"]::after,
+html .rp-nav-screen-menu-item.rp-link[target="_blank"] .rp-nav-screen-menu-item__left::after {
+  content: "";
+  display: inline-block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0 0 0 6px;
+  background-color: currentColor;
+  transform: rotate(135deg);
+  vertical-align: -2px;
+  -webkit-mask: var(--spectre-external-link-icon) center / contain no-repeat;
+  mask: var(--spectre-external-link-icon) center / contain no-repeat;
+}
+
+html .rp-search-button {
+  border: 1px solid var(--xr-border);
+  border-radius: var(--xr-radius-pill);
+  background: var(--xr-surface);
+}
+
+html .rp-sidebar-section-header {
+  color: var(--spectre-sidebar-header);
+  font: 600 11px/1.5 var(--xr-font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+html .rp-sidebar-section-header__left {
+  color: inherit;
+  font: inherit;
+}
+
+html .rp-doc-layout__sidebar {
+  background: var(--spectre-sidebar-bg);
+}
+
+html .rp-sidebar-item {
+  min-height: 36px;
+  padding: 6px 12px;
+  margin-top: 2px;
+  border-radius: 6px;
+  color: var(--spectre-sidebar-item);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  /* A group's chevron follows its text instead of sitting at the far right; the row stays full width. */
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+/* The sidebar is text only: no item icons, even if one is configured. */
+html .rp-sidebar-item__icon {
+  display: none;
+}
+
+/* Hover: no fill, the text turns a softer blue (the link color mixed toward the canvas, so it reads as less
+   contrast in both themes). The current page keeps the full link blue. */
+html .rp-sidebar-item:hover,
+html .rp-sidebar-item--pending {
+  color: color-mix(in srgb, var(--xr-link) 65%, var(--rp-c-bg));
+  background: transparent;
+}
+
+/* On dark the canvas is near black, so mixing toward it darkens the blue; mix toward the items' own light text
+   instead, for a soft lighter blue. */
+html:root:is(.rp-dark, .dark) .rp-sidebar-item:hover,
+html:root:is(.rp-dark, .dark) .rp-sidebar-item--pending {
+  color: color-mix(in srgb, var(--xr-link) 60%, var(--spectre-sidebar-item));
+}
+
+/* The current page: link color at the items' regular weight, no fill, also on hover. */
+html .rp-sidebar-item--active,
+html .rp-sidebar-item--active:hover {
+  color: var(--xr-link);
+  background: transparent;
+}
+
+/* The project version, just before the search box. */
+html .wiki-version {
+  flex: none;
+  padding: 5px 7px;
+  border: 1px solid var(--xr-border-strong);
+  border-radius: 4px;
+  color: var(--xr-fg-secondary);
+  font: 500 11px/1 var(--xr-font-mono);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+html .rp-sidebar-menu,
+html .rp-doc-layout__outline {
+  background: var(--xr-canvas);
+}
+
+html .rp-doc-layout__outline {
+  backdrop-filter: none;
+}
+
+html .rp-outline,
+html .rp-outline__title,
+html .rp-outline__action-row,
+html .rp-outline .rp-toc-item__text {
+  font-size: 14px;
+}
+
+html .rp-doc :where(h1, h2, h3):not(:where(.rp-not-doc *)) {
+  color: var(--xr-fg);
+  font-weight: 650;
+  letter-spacing: -.03em;
+}
+
+html .rp-doc :where(h1):not(:where(.rp-not-doc *)) {
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+html .rp-doc :where(h2):not(:where(.rp-not-doc *)) {
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+html .rp-doc :where(h3):not(:where(.rp-not-doc *)) {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+html .rp-doc :where(p, li):not(:where(.rp-not-doc *)) {
+  color: var(--xr-fg-secondary);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+html .rp-doc :where(strong):not(:where(.rp-not-doc *)) {
+  color: var(--xr-fg);
+  font-weight: 600;
+}
+
+/* Links in page content: underlined by default, the line in a softer tone of the link color; on hover the text
+   brightens and the line takes its full color. Navigation, sidebars and the home's cards are not doc content. */
+html .rp-doc a.rp-link:not(.rp-header-anchor):not(:where(.rp-not-doc *)) {
+  color: var(--xr-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 120ms var(--xr-ease), color 120ms var(--xr-ease);
+}
+
+html .rp-doc a.rp-link:not(.rp-header-anchor):not(:where(.rp-not-doc *)):hover {
+  color: var(--xr-link-hover);
+  text-decoration-color: currentColor;
+}
+
+/* Underlines for the home page’s text links and the footer’s edit link. */
+html :is(.spectre-text-link, .rp-doc-footer .rp-edit-link) {
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent) !important;
+  text-underline-offset: 4px;
+}
+
+html :is(.spectre-text-link, .rp-doc-footer .rp-edit-link):hover {
+  text-decoration-color: currentColor !important;
+}
+
+/* Inline code: a quiet outlined chip. */
+html .rp-doc :not(pre) > code:not(:where(.rp-not-doc *)) {
+  padding: 1px 5px;
+  border: 1px solid var(--xr-border);
+  border-radius: 5px;
+  background: var(--xr-surface);
+  color: var(--xr-fg);
+}
+
+html .rp-doc a.rp-link > code {
+  color: inherit;
+}
+
+html .rp-doc :where(table):not(:where(.rp-not-doc *)) {
+  font-size: 16px;
+}
+
+html .rp-doc :where(th):not(:where(.rp-not-doc *)) {
+  background: var(--xr-surface);
+  color: var(--xr-fg);
+}
+
+html .rp-codeblock {
+  border-radius: var(--xr-radius-panel);
+}
+
+html .rp-codeblock__title {
+  color: var(--xr-fg-muted);
+  font-size: 12px;
+}
+
+html .rp-code-button-group__button {
+  border-color: var(--xr-border);
+  background: var(--xr-panel);
+  color: var(--xr-fg-secondary);
+}
+
+html .rp-code-button-group__button:hover {
+  background: var(--xr-chip);
+  color: var(--xr-fg);
+}
+
+/* The copy button shows its icon and nothing else, under the pointer too (after the group's hover, so it wins). */
+html .rp-code-copy-button,
+html .rp-code-copy-button:hover {
+  background: transparent;
+  opacity: 1;
+}
+
+html .rp-codeblock__content--fold:after {
+  background: none;
+}
+
+html :where(a, button, input):focus-visible {
+  outline: 2px solid var(--xr-focus);
+  outline-offset: 3px;
+}
+
+/* The search field shows focus on its own rounded box (Rspress colors that border), so the input inside it takes
+   no second ring. */
+html .rp-search-panel__input:focus-visible {
+  outline: none;
+}
+
+@media (min-width: 769px) {
+  html .rp-doc-layout__sidebar {
+    display: flex;
+    flex-direction: column;
+    top: calc(var(--rp-nav-height) + var(--rp-banner-height, 0px));
+    height: calc(100dvh - var(--rp-nav-height) - var(--rp-banner-height, 0px));
+    max-height: calc(100dvh - var(--rp-nav-height) - var(--rp-banner-height, 0px));
+    /* Item and section-header text starts 12px inside; pull it back in line with the nav logo. The negative top
+       margin is Rspress's own: on middle widths it lifts the sidebar over the "Menu / On this page" bar, so it
+       starts right under the main top bar (the bar has no height on wide screens, so nothing moves there). */
+    margin: calc(-1 * var(--rp-sidebar-menu-height, 0px)) 0 0 -12px;
+    left: auto;
+    /* 12px on the right keeps item fills off the content; 40px at the bottom keeps the last item well off the
+       window edge when the list is scrolled to the end. No border: the sidebar and the content share the canvas. */
+    padding: 32px 12px 40px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  html .rp-doc-layout__sidebar > * {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  html:root {
+    --spectre-layout-gutter: 16px;
+    --rp-content-padding-x: 0px;
+  }
+}
+
+/* ---- Home ----------------------------------------------------------------------------------------------------
+   The home page has no outline, so its doc container drops the reading measure: the hero is a full-width band from
+   the sidebar to the window edge, and the sections below share one wide column (--home-width) between dashed guides.
+   Ruled panels carry a small plus at each corner. */
+html .rp-doc-layout__doc-container:has(.spectre-home) {
+  --home-width: 1120px;
+  max-width: none;
+}
+
+/* Rspress lets the doc column scroll sideways; the band bleeds past it to the window edge, so on the home page the
+   column lets it overflow instead of scrolling. */
+html .rp-doc-layout__doc:has(.spectre-home) {
+  overflow: visible;
+}
+
+/* The previous / next footer lines up with the home column instead of spanning the full width. */
+html .rp-doc-layout__doc-container:has(.spectre-home) .rp-doc-footer {
+  max-width: var(--home-width);
+  margin-inline: auto;
+}
+
+/* With the outline off, Rspress still reserves its column; the home page gives that room to the band. */
+html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-placeholder {
+  display: none;
+}
+
+.spectre-home {
+  --home-guide: 32px; /* how far the dashed guides sit outside the column */
+  color: var(--rp-c-text-2);
+  font-size: 16px;
+  line-height: 1.65;
+  padding-bottom: 24px;
+}
+
+.spectre-home *,
+.spectre-home *::before,
+.spectre-home *::after {
+  box-sizing: border-box;
+}
+
+.spectre-home p,
+.spectre-home h2,
+.spectre-home h3 {
+  margin: 0;
+}
+
+.spectre-home a {
+  text-decoration: none;
+}
+
+.spectre-home code {
+  font-family: var(--rp-font-family-mono);
+  font-size: .86em;
+}
+
+.spectre-home :not(pre) > code {
+  color: var(--rp-c-text-1);
+  padding: 2px 5px;
+  border: 1px solid var(--xr-border);
+  background: var(--xr-surface);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.spectre-home > section:not(.spectre-hero) {
+  position: relative;
+  max-width: var(--home-width);
+  margin-inline: auto;
+}
+
+/* Dashed guides down both sides of the column, through every section, on screens with room for them. */
+@media (min-width: 1100px) {
+  :is(.spectre-home > section:not(.spectre-hero), .wiki-placeholder .spectre-hero-grid)::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(-1 * var(--home-guide));
+    /* 12px dashes, 12px gaps (a dashed border cannot set either). */
+    --dash: repeating-linear-gradient(var(--xr-grid-line) 0 12px, transparent 12px 24px);
+    background: var(--dash) left / 1px 100% no-repeat, var(--dash) right / 1px 100% no-repeat;
+    pointer-events: none;
+  }
+}
+
+/* Home frames: rounded panels with a small plus on each corner, drawn as one layer of 1px bars (no glyphs), so the
+   frame keeps its own ::before. Hover changes color only, so nothing needs clipping to the rounded corners. */
+:is(.spectre-hero-links, .spectre-workflow-list, .spectre-resources, .wiki-placeholder .spectre-hero-copy) {
+  position: relative;
+  border: 1px solid var(--xr-border-strong);
+  border-radius: 16px;
+  background: var(--xr-panel);
+}
+
+:is(.spectre-hero-links, .spectre-workflow-list, .spectre-resources, .wiki-placeholder .spectre-hero-copy)::after {
+  --mark: var(--xr-fg-disabled);
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: -10px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark) 0 0) left 0 top 4px / 9px 1px no-repeat,
+    linear-gradient(var(--mark) 0 0) left 4px top 0 / 1px 9px no-repeat,
+    linear-gradient(var(--mark) 0 0) right 0 top 4px / 9px 1px no-repeat,
+    linear-gradient(var(--mark) 0 0) right 4px top 0 / 1px 9px no-repeat,
+    linear-gradient(var(--mark) 0 0) left 0 bottom 4px / 9px 1px no-repeat,
+    linear-gradient(var(--mark) 0 0) left 4px bottom 0 / 1px 9px no-repeat,
+    linear-gradient(var(--mark) 0 0) right 0 bottom 4px / 9px 1px no-repeat,
+    linear-gradient(var(--mark) 0 0) right 4px bottom 0 / 1px 9px no-repeat;
+}
+
+/* ---- Hero: the band bleeds out of the content padding to the sidebar on the left and the window edge on the
+   right. Its content lines up with the column below. */
+.spectre-hero {
+  position: relative;
+  isolation: isolate;
+  margin: calc(-1 * var(--rp-content-padding-y)) calc(-1 * (var(--rp-content-padding-x) + var(--spectre-layout-gutter))) 0 calc(-1 * var(--rp-content-padding-x));
+  padding: 0 calc(var(--rp-content-padding-x) + var(--spectre-layout-gutter)) 0 var(--rp-content-padding-x);
+  border-bottom: 1px solid var(--xr-border);
+  container-type: inline-size;
+}
+
+.spectre-hero-grid {
+  display: grid;
+  gap: 40px;
+  max-width: var(--home-width);
+  margin-inline: auto;
+  padding-block: 96px 88px;
+}
+
+/* Without a sidebar, the hero also reaches the left edge of the viewport. */
+.rp-doc-layout__container--no-menu .spectre-hero {
+  margin-left: calc(-1 * (var(--rp-content-padding-x) + var(--spectre-layout-gutter)));
+  padding-left: calc(var(--rp-content-padding-x) + var(--spectre-layout-gutter));
+}
+
+/* The symbol field covers the whole band; the renderer listens to the band, so hover works edge to edge. */
+.spectre-hero-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.spectre-hero-art canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spectre-hero-copy,
+.spectre-hero-links {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+/* The eyebrow over the headline is a small tag: a brand square, then mono caps. */
+.spectre-hero-copy > .spectre-eyebrow {
+  margin-bottom: 28px;
+  padding: 5px 10px 5px 8px;
+  border: 1px solid var(--xr-border-strong);
+  border-radius: 6px;
+  background: var(--xr-panel);
+  color: var(--xr-fg-secondary);
+}
+
+.spectre-hero h1 {
+  max-width: 700px;
+  margin: 0 0 24px;
+  color: var(--rp-c-text-0);
+  font-size: clamp(40px, 5.6cqi, 64px);
+  font-weight: 700;
+  line-height: .9;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.spectre-hero .rp-header-anchor {
+  display: none;
+}
+
+.spectre-home .spectre-lead {
+  max-width: 560px;
+  color: var(--xr-fg-secondary);
+  font-size: 18px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.spectre-home .spectre-hero-note {
+  max-width: 560px;
+  margin-top: 16px;
+  color: var(--xr-fg-muted);
+  font-size: 13px;
+}
+
+.spectre-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 36px;
+}
+
+.spectre-button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--xr-radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 120ms var(--xr-ease), border-color 120ms var(--xr-ease);
+}
+
+.spectre-button--primary {
+  color: var(--xr-on-action);
+  background: var(--xr-action);
+}
+
+.spectre-button--primary:hover {
+  color: var(--xr-on-action);
+  background: var(--xr-action-hover);
+}
+
+.spectre-button--primary:active {
+  background: var(--xr-action-pressed);
+}
+
+.spectre-button--secondary {
+  color: var(--xr-fg);
+  background: var(--xr-panel);
+  border-color: var(--xr-border-strong);
+}
+
+.spectre-button--secondary:hover {
+  color: var(--xr-fg);
+  background: var(--xr-hover);
+}
+
+.spectre-copy-prompt {
+  min-width: 170px;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.spectre-copy-prompt:disabled {
+  cursor: progress;
+}
+
+/* A ruled 2×2 frame of links beside the copy (a row of four when the band is narrow). */
+.spectre-hero-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: center;
+}
+
+.spectre-home .spectre-hero-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 132px;
+  padding: 18px 20px 16px;
+  color: var(--xr-fg-muted);
+}
+
+.spectre-hero-link:nth-child(odd) {
+  border-right: 1px solid var(--xr-border);
+}
+
+.spectre-hero-link:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--xr-border);
+}
+
+.spectre-hero-link__arrow {
+  align-self: end;
+  color: var(--xr-link);
+  font: 500 13px/1.2 var(--xr-font-mono);
+  transition: translate 120ms var(--xr-ease);
+}
+
+.spectre-hero-link__title {
+  color: var(--xr-fg);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+
+.spectre-home .spectre-hero-link:hover .spectre-hero-link__title {
+  color: var(--xr-link);
+}
+
+.spectre-home .spectre-hero-link:hover .spectre-hero-link__arrow {
+  translate: 2px -2px;
+}
+
+.spectre-home .spectre-hero-link:focus-visible {
+  outline: 2px solid var(--xr-focus);
+  outline-offset: -2px;
+}
+
+@container (min-width: 900px) {
+  .spectre-hero-grid:has(> .spectre-hero-links) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    gap: 64px;
+    align-items: center;
+  }
+}
+
+@container (max-width: 899px) {
+  .spectre-hero-links {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .spectre-home .spectre-hero-link {
+    min-height: 104px;
+  }
+
+  .spectre-hero-link:nth-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .spectre-hero-link:not(:last-child) {
+    border-right: 1px solid var(--xr-border);
+  }
+
+  .spectre-hero-link__title {
+    font-size: 16px;
+  }
+}
+
+@container (max-width: 560px) {
+  .spectre-hero-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .spectre-hero-link:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--xr-border);
+  }
+
+  .spectre-hero-link:nth-child(even) {
+    border-right: 0;
+  }
+}
+
+/* ---- Sections ---- */
+.spectre-section-heading,
+.spectre-workflow-title,
+.spectre-resource-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Section labels: mono caps after a small brand square. */
+.spectre-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rp-c-text-3);
+  font: 500 11px/1.5 var(--rp-font-family-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.spectre-eyebrow::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: var(--xr-brand);
+}
+
+.spectre-start,
+.spectre-workflow,
+.spectre-browse {
+  padding-top: 88px;
+  scroll-margin-top: 128px;
+}
+
+.spectre-browse {
+  padding-bottom: 72px;
+}
+
+.spectre-section-heading {
+  align-items: end;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.spectre-section-heading h2 {
+  margin-top: 12px;
+  color: var(--rp-c-text-0);
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -.03em;
+  font-weight: 650;
+}
+
+/* Section descriptions: one line over a hairline. */
+:is(.spectre-start, .spectre-workflow, .spectre-browse) > p {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--xr-border);
+  color: var(--xr-fg-secondary);
+  font-size: 17px;
+}
+
+.spectre-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rp-c-link);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.spectre-text-link:hover {
+  color: var(--xr-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.spectre-install-panel {
+  margin-top: 28px;
+}
+
+/* Prompt code blocks on the home page. */
+.spectre-home .rp-codeblock {
+  min-width: 0;
+  margin: 16px 0;
+  border: 1px solid var(--rp-c-divider-light);
+  border-radius: 4px;
+  background: var(--rp-c-bg);
+  text-align: left;
+}
+
+:is(.spectre-start, .spectre-workflow) .rp-codeblock {
+  margin: 0 0 16px;
+  border-top: 6px solid var(--xr-action);
+}
+
+:is(.spectre-start, .spectre-workflow) .rp-codeblock__title {
+  background: var(--xr-canvas);
+  border-bottom: 1px solid var(--xr-border);
+  font: 500 11px/1.5 var(--xr-font-mono);
+}
+
+:is(.spectre-start, .spectre-workflow) .rp-codeblock__content {
+  background: var(--xr-canvas);
+}
+
+.spectre-home .rp-codeblock pre {
+  margin: 0;
+  padding: 18px 68px 18px 18px;
+  color: var(--rp-c-text-1);
+  background: transparent;
+  font: 400 13px/1.75 var(--rp-font-family-mono);
+}
+
+.spectre-home .rp-codeblock code {
+  display: block;
+  min-width: 0;
+  width: auto;
+  padding: 0;
+  font: inherit;
+}
+
+.spectre-home .rp-codeblock__content--wrap-code pre {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.spectre-home .rp-codeblock__content--wrap-code code {
+  word-break: normal !important;
+  overflow-wrap: anywhere;
+}
+
+.spectre-install-result {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.spectre-check {
+  color: var(--xr-link);
+  font-weight: 700;
+}
+
+/* Subgrid rows align the workflow titles, descriptions, and prompts across each pair of steps. */
+.spectre-workflow-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spectre-workflow-list > li {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  gap: 10px;
+  margin: 0;
+  padding: 24px;
+}
+
+.spectre-workflow-list > li:nth-child(even) {
+  border-left: 1px solid var(--xr-border);
+}
+
+.spectre-workflow-list > li:nth-child(n + 3) {
+  border-top: 1px solid var(--xr-border);
+}
+
+.spectre-step {
+  display: grid;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  background: var(--xr-surface);
+  border: 1px solid var(--xr-border);
+  border-radius: 6px;
+  color: var(--xr-fg-muted);
+  font: 600 10px/1 var(--rp-font-family-mono);
+}
+
+.spectre-workflow-list .spectre-workflow-title {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.spectre-workflow-title h3 {
+  color: var(--rp-c-text-0);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -.015em;
+}
+
+.spectre-workflow-title .spectre-state {
+  margin-left: auto;
+}
+
+.spectre-workflow-list > li > p {
+  color: var(--rp-c-text-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.spectre-workflow-list > li > .rp-codeblock {
+  margin: 6px 0 0;
+}
+
+.spectre-state {
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--xr-chip);
+  color: var(--rp-c-text-3);
+  font: 500 10px/1.5 var(--rp-font-family-mono);
+  letter-spacing: .06em;
+}
+
+.spectre-state--planned {
+  color: var(--xr-planned-fg);
+  background: var(--xr-planned-bg);
+  border-color: var(--xr-border);
+}
+
+.spectre-state--review {
+  color: var(--xr-review-fg);
+  background: var(--xr-review-bg);
+  border-color: color-mix(in srgb, var(--xr-review-fg) 22%, transparent);
+}
+
+.spectre-state--accepted {
+  color: var(--xr-success-fg);
+  background: var(--xr-success-bg);
+}
+
+/* Browse: a ruled 2×2 frame of links; each cell's label is an orange mono tag with an arrow. */
+.spectre-browse > .spectre-resources {
+  margin-top: 28px;
+}
+
+.spectre-resources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.spectre-resource {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px 28px;
+  color: var(--rp-c-text-2);
+}
+
+.spectre-resources > .spectre-resource:nth-child(even) {
+  border-left: 1px solid var(--xr-border);
+}
+
+.spectre-resources > .spectre-resource:nth-child(n + 3) {
+  border-top: 1px solid var(--xr-border);
+}
+
+.spectre-resource:hover :is(h2, h3) {
+  color: var(--xr-link);
+}
+
+.spectre-home .spectre-resource:focus-visible {
+  outline: 2px solid var(--xr-focus);
+  outline-offset: -2px;
+}
+
+.spectre-resource-label {
+  color: var(--xr-link);
+  font: 500 11px/1.5 var(--rp-font-family-mono);
+  letter-spacing: .06em;
+}
+
+.spectre-resource-label > span {
+  font-size: 15px;
+  line-height: 1;
+  transition: translate 120ms var(--xr-ease);
+}
+
+.spectre-resource:hover .spectre-resource-label > span {
+  translate: 2px -2px;
+}
+
+.spectre-resource :is(h2, h3) {
+  margin: 40px 0 8px;
+  color: var(--rp-c-text-0);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+
+.spectre-resource p {
+  max-width: 420px;
+  color: var(--xr-fg-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.spectre-home a:focus-visible {
+  outline: 2px solid var(--xr-focus);
+  outline-offset: 4px;
+}
+
+.spectre-home pre:focus-visible {
+  outline: 2px solid var(--xr-focus);
+  outline-offset: -3px;
+}
+
+@media (max-width: 768px) {
+  .spectre-hero,
+  .rp-doc-layout__container--no-menu .spectre-hero {
+    margin-inline: calc(-1 * var(--spectre-layout-gutter));
+    padding-inline: var(--spectre-layout-gutter);
+  }
+
+  .spectre-hero-grid {
+    padding-block: 56px 48px;
+  }
+
+  .spectre-start,
+  .spectre-workflow,
+  .spectre-browse {
+    padding-top: 56px;
+  }
+
+  .spectre-home .spectre-lead {
+    font-size: 16px;
+  }
+
+  .spectre-resources {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .spectre-resources > .spectre-resource:nth-child(even) {
+    border-left: 0;
+  }
+
+  .spectre-resources > .spectre-resource + .spectre-resource {
+    border-top: 1px solid var(--xr-border);
+  }
+
+  .spectre-resource :is(h2, h3) {
+    margin-top: 24px;
+  }
+}
+
+.spectre-workflow {
+  container-type: inline-size;
+}
+
+@container (max-width: 540px) {
+  .spectre-workflow-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .spectre-workflow-list > li:nth-child(even) {
+    border-left: 0;
+  }
+
+  .spectre-workflow-list > li + li {
+    border-top: 1px solid var(--xr-border);
+  }
+
+  .spectre-workflow-list > li {
+    grid-row: auto;
+    grid-template-rows: none;
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spectre-button,
+  .spectre-resource,
+  .spectre-hero-link,
+  .spectre-hero-link__arrow,
+  .spectre-resource-label > span {
+    transition: none;
+  }
+}
+
+/* Title-only wiki homes */
+.wiki-placeholder .spectre-hero-grid {
+  position: relative;
+  justify-items: center;
+}
+
+.wiki-placeholder .spectre-hero-copy {
+  width: min(100%, 680px);
+  padding: clamp(28px, 5cqi, 56px);
+  text-align: center;
+}
+
+.wiki-placeholder h1 {
+  font-size: clamp(32px, 5.6cqi, 64px);
+}
+
+.wiki-placeholder .spectre-lead {
+  margin-inline: auto;
+}
+
+.spectre-home .wiki-status {
+  margin-top: 24px;
+  color: var(--xr-fg-muted);
+  font: 400 12px/1.5 var(--xr-font-mono);
+}
+
+/* Project directory */
+.wiki-projects {
+  padding-block: 64px 72px;
+}
+
+.wiki-projects .spectre-resource {
+  min-width: 0;
+}
+
+.wiki-projects .spectre-resource p {
+  flex: 1;
+}
+
+.wiki-card-path {
+  margin-top: 24px;
+  color: var(--xr-fg-muted);
+  font: 400 11px/1.5 var(--xr-font-mono);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1001px) {
+  .wiki-projects .spectre-resources {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wiki-projects .spectre-resource:nth-child(even) {
+    border-left: 0;
+  }
+
+  .wiki-projects .spectre-resource:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--xr-border);
+  }
+
+  .wiki-projects .spectre-resource:nth-child(3) {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .wiki-projects {
+    padding-block: 48px;
+  }
+}
+
+/* Native controls follow the docs appearance switch. */
+html:root { color-scheme: light; }
+html:root:is(.rp-dark, .dark) { color-scheme: dark; }
+
+/* Wrapped prompts on doc pages break at spaces, like the home page. */
+html .rp-doc .rp-codeblock__content--wrap-code code {
+  word-break: normal !important;
+  overflow-wrap: anywhere;
+}
+
+/* The active search result uses the same fill as the primary button. */
+html .rp-suggest-item--current .rp-suggest-item__link { background-color: var(--xr-action); }
+
+/* Middle widths: the sidebar lies over the second bar, so it needs a solid background. */
+@media (min-width: 769px) and (max-width: 1279px) {
+  html .rp-doc-layout__sidebar {
+    background: var(--rp-c-bg);
+  }
+}
+
+/* Left sidebar rail: a 1px gray line on the logo's left edge, 16px short of the top bar and of the bottom. It is a
+   background line (shadows are off site-wide), fixed to the sidebar's box, so it stays put as the list scrolls and
+   takes no space. Item and section text starts 16px to its right; the current page marks the rail with a 3px bar.
+   --wiki-rail-x: the rail's position inside the sidebar box. --wiki-bar-x: the bar's position inside an item. */
+html .rp-doc-layout__sidebar {
+  --wiki-rail-x: 12px;
+  --wiki-bar-x: 11px;
+  background-image: linear-gradient(var(--xr-border), var(--xr-border));
+  background-size: 1px calc(100% - 32px);
+  background-position: var(--wiki-rail-x) 16px;
+  background-repeat: no-repeat;
+}
+
+html .rp-sidebar-item--active {
+  position: relative;
+}
+
+html .rp-sidebar-item--active::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: var(--wiki-bar-x);
+  width: 3px;
+  background: var(--xr-link);
+}
+
+/* Desktop: the sidebar box starts 12px left of the logo, so text moves to rail + 16px. Rspress writes each item's
+   left padding inline (by depth), hence !important. */
+@media (min-width: 769px) {
+  html .rp-doc-layout__sidebar .rp-sidebar-section-header,
+  html .rp-doc-layout__sidebar .rp-sidebar-item[data-depth="0"] {
+    padding-left: 28px !important;
+  }
+  html .rp-doc-layout__sidebar .rp-sidebar-item[data-depth="1"] { padding-left: 44px !important; }
+  html .rp-doc-layout__sidebar .rp-sidebar-item[data-depth="2"] { padding-left: 60px !important; }
+}
+
+/* Phones: the drawer box starts at the screen edge and its items 20px in; the logo is 16px in, and the text is
+   already 16px past it. */
+@media (max-width: 768px) {
+  html .rp-doc-layout__sidebar {
+    --wiki-rail-x: 16px;
+    --wiki-bar-x: -5px;
+  }
+}
+
+/* Section titles stay at the top of the sidebar while their items scroll; the next title covers the previous one.
+   A stuck title needs a solid background, and it redraws its own piece of the rail so the line stays continuous. */
+html .rp-doc-layout__sidebar {
+  --wiki-sidebar-surface: var(--rp-c-bg);
+  --wiki-sidebar-pad-top: 32px; /* the sidebar's own top padding; a stuck title sits above it, at the real top */
+  --wiki-sidebar-pad-bottom: 40px;
+}
+
+html .rp-doc-layout__sidebar .rp-sidebar-section-header {
+  position: sticky;
+  top: calc(-1 * var(--wiki-sidebar-pad-top));
+  z-index: 2;
+  /* More room around the label, taken back by the margins: same place at rest; when stuck, 12px below the top bar
+     and a little air before the items sliding under it. */
+  margin-top: -8px;
+  margin-bottom: -4px;
+  padding-top: 12px;
+  padding-bottom: 8px;
+  /* Solid from just right of the rail: the rail column stays see-through, so the one fixed rail (the sidebar's
+     background) shows with its gaps, instead of a piece that would glue it to the top. */
+  background: linear-gradient(to right, transparent calc(var(--wiki-rail-x) + 1px), var(--wiki-sidebar-surface) 0);
+}
+
+/* Room before each section title after the first, so the sections read as groups. */
+html .rp-doc-layout__sidebar .rp-sidebar-section-header:not(:first-child) {
+  margin-top: 16px;
+}
+
+@media (max-width: 768px) {
+  html .rp-doc-layout__sidebar {
+    --wiki-sidebar-surface: var(--spectre-sidebar-bg);
+    --wiki-sidebar-pad-top: 20px;
+    --wiki-sidebar-pad-bottom: 120px;
+  }
+  /* In the drawer the rail runs left of the titles' boxes, so a title never covers it: no redrawn piece. */
+  html .rp-doc-layout__sidebar .rp-sidebar-section-header {
+    background: var(--wiki-sidebar-surface);
+  }
+}
+
+/* The "Menu / On this page" bar spans the top bar's width; 5px inside its edges on both sides. */
+html .rp-sidebar-menu {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+/* Inner fades at the sidebar's top and bottom edges, in the sidebar's surface color (white in light theme, black in
+   dark): two pinned gradient layers over the scrolling items (shadows are off site-wide). Each shows only when there
+   is more to scroll that way: hidden by default, and the scroll timeline (active only while the list overflows)
+   fades it in. So a short list that fits shows none, and browsers without scroll-driven animations show none.
+   Under pinned titles (z-index 2). */
+html .rp-doc-layout__sidebar {
+  scroll-timeline: --wiki-sidebar block;
+}
+
+html .rp-doc-layout__sidebar::before,
+html .rp-doc-layout__sidebar::after {
+  content: "";
+  position: sticky;
+  z-index: 1;
+  display: block;
+  flex: none;
+  height: 24px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html .rp-doc-layout__sidebar::before {
+  top: calc(-1 * var(--wiki-sidebar-pad-top));
+  margin-bottom: -24px;
+  background: linear-gradient(var(--wiki-sidebar-surface), transparent);
+  animation: wiki-sidebar-fade-in linear both;
+  animation-timeline: --wiki-sidebar;
+  animation-range: 0 24px;
+}
+
+html .rp-doc-layout__sidebar::after {
+  bottom: calc(-1 * var(--wiki-sidebar-pad-bottom));
+  margin-top: -24px;
+  background: linear-gradient(transparent, var(--wiki-sidebar-surface));
+  animation: wiki-sidebar-fade-out linear both;
+  animation-timeline: --wiki-sidebar;
+  animation-range: calc(100% - 24px) 100%;
+}
+
+@keyframes wiki-sidebar-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wiki-sidebar-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* Collapsible sections (<details> in docs): a bordered panel like the kit's alerts; the summary is a full-width row
+   with the kit's chevron, turned down when open. */
+html .rp-doc details:not(:where(.rp-not-doc *)) {
+  margin: 16px 0;
+  border: 1px solid var(--xr-border);
+  border-radius: 12px;
+  background: var(--xr-canvas);
+}
+
+html .rp-doc details:not(:where(.rp-not-doc *)) > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 11px;
+  color: var(--xr-fg);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+html .rp-doc details:not(:where(.rp-not-doc *)) > summary::-webkit-details-marker {
+  display: none;
+}
+
+html .rp-doc details:not(:where(.rp-not-doc *)) > summary::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--xr-fg-secondary, currentColor);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8.25 4.5 7.5 7.5-7.5 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8.25 4.5 7.5 7.5-7.5 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: rotate 150ms var(--xr-ease, ease);
+}
+
+html .rp-doc details[open]:not(:where(.rp-not-doc *)) > summary::before {
+  rotate: 90deg;
+}
+
+html .rp-doc details:not(:where(.rp-not-doc *)) > summary:hover {
+  background: var(--xr-hover);
+}
+
+html .rp-doc details:not(:where(.rp-not-doc *)) > summary:focus-visible {
+  outline: 2px solid var(--xr-link);
+  outline-offset: 2px;
+}
+
+html .rp-doc details[open]:not(:where(.rp-not-doc *)) > summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Content lines up with the summary text (16px padding + 16px chevron + 8px gap). */
+html .rp-doc details:not(:where(.rp-not-doc *)) > :not(summary) {
+  margin-inline: 40px 16px;
+}
+
+html .rp-doc details:not(:where(.rp-not-doc *)) > :not(summary):first-of-type {
+  margin-top: 4px;
+}
+
+html .rp-doc details:not(:where(.rp-not-doc *)) > :last-child:not(summary) {
+  margin-bottom: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .rp-doc details:not(:where(.rp-not-doc *)) > summary::before {
+    transition: none;
+  }
+}
+
+/* Middle widths: the top bar's section links and the version badge do not fit beside the search box (the bar would
+   scroll sideways); the sidebar and the menu button carry the same links. */
+@media (max-width: 1000px) {
+  html .rp-nav-menu--right,
+  html .wiki-version {
+    display: none;
+  }
+}
+
+/* Scrollbars: one thin style everywhere (the page, the sidebar and outline, code blocks, the search panel, demos),
+   a thumb in the wiki's border tone on a clear track, in both themes (darker on hover where the browser draws
+   ::-webkit-scrollbar). Elements that hide their
+   scrollbar (scrolling tab rows) keep doing so: their own rules are more specific. */
+html,
+html *,
+html .rp-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--xr-scrollbar) transparent;
+}
+
+/* Browsers without scrollbar-color (Safari) draw the same: an 8px gutter, a 4px rounded thumb. */
+html ::-webkit-scrollbar,
+html .rp-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html ::-webkit-scrollbar-track,
+html ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html ::-webkit-scrollbar-thumb,
+html .rp-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--xr-scrollbar) padding-box;
+}
+
+html ::-webkit-scrollbar-thumb:hover,
+html .rp-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--xr-scrollbar-hover) padding-box;
+}
+
+/* The top bar's left side never gives way: the logo and "Back to Wiki" keep their width and stay on one line, and
+   the links on the right go first (below 1000px). */
+html .rp-nav__left {
+  flex: none;
+}
+
+html .rp-nav-menu--left .rp-nav-menu__item__container {
+  white-space: nowrap;
+}
+
+/* Previous / next arrows on the right of the page title (PageArrows). The title keeps clear of them. */
+html .rp-doc-layout__doc-container {
+  position: relative;
+}
+
+html .wiki-page-arrows {
+  position: absolute;
+  top: 66px; /* centered on the title's first line */
+  right: var(--rp-content-padding-x, 0px); /* flush with the content's right edge, not the container's */
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+}
+
+html .wiki-page-arrow {
+  display: flex;
+}
+
+/* Bordered ghost buttons, wider than tall: easier to hit. */
+html .wiki-page-arrow__button {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 48px;
+  height: 32px;
+  border: 1px solid var(--xr-border);
+  border-radius: var(--xr-radius);
+  background: transparent;
+  color: var(--xr-fg);
+  text-decoration: none;
+  transition: background-color .12s var(--xr-ease), border-color .12s var(--xr-ease);
+}
+
+html .wiki-page-arrow__button:hover {
+  border-color: var(--xr-border-strong);
+  background: var(--xr-hover);
+}
+
+html .wiki-page-arrow__button:focus-visible {
+  outline: 2px solid var(--xr-focus);
+  outline-offset: 2px;
+}
+
+html .wiki-page-arrow__button svg {
+  width: 16px;
+  height: 16px;
+}
+
+html .wiki-page-arrow[data-disabled] {
+  opacity: .35;
+  pointer-events: none;
+}
+
+html .rp-doc-layout__doc-container:has(.wiki-page-arrows) .rp-doc > h1:first-child {
+  padding-right: 116px;
+}
+
+/* Not on pages with a hero instead of a title. */
+html .rp-doc-layout__doc-container:has(.spectre-home) .wiki-page-arrows {
+  display: none;
+}
