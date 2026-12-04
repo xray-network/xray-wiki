@@ -1,5 +1,0 @@
-@reference "../tailwind.css";
-
-.ant-drawer {
-  @apply outline-none!;
-}

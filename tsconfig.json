@@ -19,6 +19,7 @@
     "rspress.config.ts",
     "src/theme/index.ts",
     "src/theme/hero",
+    "src/components",
     "src/pages/index.mdx"
   ]
 }

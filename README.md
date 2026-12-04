@@ -2,8 +2,25 @@
 
 Public URL: https://wiki.xraynetwork.io/
 
-This independent Rspress app uses the SPECTRE docs structure, theme, and animated hero.
-The root page is the directory for every project wiki. The Mini Apps overview is a hero-only placeholder at `/mini-apps/`.
+This independent Rspress app uses the SPECTRE docs structure, theme, and animated hero (`src/theme`, shared with
+the other XRAY wikis, such as `xray-mini-app-graph/wiki`; keep it identical to them).
+The home page groups the wiki into section blocks: our services (product wikis, ecosystem, developers), mini apps
+(build, Cardano, DeFi/governance/AI), and the general pages. The wiki's own pages (tokenomics, metrics, roadmap,
+updates, ecosystem, developer and legal pages, and the Mini Apps overview at `/mini-apps/`) keep their original paths.
+
+## Pages and data
+
+- `rspress.config.ts` lists the sidebar sections (General, Ecosystem, Developers, Legal).
+- `src/components` holds the data views (plain React, no UI kit) and `wiki.css`, loaded on every page through
+  `globalStyles`. Views fetch in the browser after render, show a retry when a source is down, and load charts and
+  lists in tabs only when the tab opens. The Stage 1 participant list loads whole and is searched, sorted and paged in the browser.
+- Data sources (`src/components/data.ts`): the XRAY/Stats API (`https://stats.xraynetwork.io/api`, from
+  `xray-network/homepage` `packages/stats-backend`) for the token, the funds and their payouts, pools, prices and
+  Stage 1 (summary, participants, ISPO and staking histories), all under `/funds`; XRAY/Graph
+  (`https://graph.xray.app/output/stats/*`) for service counters, server health and funding; and the roadmap and
+  latest updates from the `xray-network/projects-map` repository. The response types in `types.ts` mirror the
+  `@xray-network/homepage-stats-backend-client` schemas.
+- MDX pages must not use side-effect imports (`import "x.css"`): Rspress 2.0.21 fails to index them.
 
 Run commands from this directory, independently of the product workspace:
 
@@ -45,7 +62,5 @@ links use full URLs so navigation loads each destination app with its own router
 | Minterr | `/mini-apps/minterr/` |
 | Swap | `/mini-apps/swap/` |
 
-Only SPECTRE publishes full documentation. All other project pages are hero placeholders.
-Older root wiki pages remain in source but are excluded from the directory build.
 Cloudflare routes each project prefix to its own Worker; the root Worker owns `/` and
 the `/mini-apps/` overview. Deploy each project Worker for its cards to resolve in production.

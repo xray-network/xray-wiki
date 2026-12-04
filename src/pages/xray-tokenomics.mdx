@@ -1,22 +1,57 @@
-import { Button, Alert } from "antd"
-import StatsTokenMintParams from "@/components/views/StatsTokenMintParams"
-import StatsTokenDistribution from "@/components/views/StatsTokenDistribution"
+import { Tab, Tabs } from "@rspress/core/theme"
+import { Tag } from "../components/ui"
+import { DevFund, IspoChart, MintParams, Participants, Stage1Stats, Stage2, StakingChart } from "../components/Tokenomics"
 
 # XRAY Tokenomics
 
 The XRAY token is the core utility and governance asset of the XRAY/Network ecosystem. Designed to fuel platform operations, incentivize participation, and align community interests, XRAY plays a central role in the network’s economic model. From staking and governance to accessing premium features and services, the token serves as a multi-functional tool that powers both user engagement and ecosystem sustainability.
 
-<Alert
-  type="success"
-  showIcon
-  title={<strong>Free Distribution</strong>}
-  description="There was no presale — only a token giveaway distributed through Stage 1 and Stage 2 participation events, involving over 30,000 wallets and a total delegated value exceeding 300 million ADA (over $500,000,000 at the time)."
-/>
+:::tip Free Distribution
+There was no presale — only a token giveaway distributed through Stage 1 and Stage 2 participation events, involving over 30,000 wallets and a total delegated value exceeding 300 million ADA (over $500,000,000 at the time).
+:::
 
 ## Initial Minting Parameters
 
-<StatsTokenMintParams />
+The XRAY token is designed with a set of parameters that define its utility, distribution, and governance capabilities. These parameters are crucial for maintaining the integrity and functionality of the XRAY/Network ecosystem.
+
+<MintParams />
 
 ## Distribution Events
 
-<StatsTokenDistribution />
+The XRAY token distribution is designed to ensure a fair and equitable allocation of tokens across various stakeholders. The distribution events include two stages and Dev Fund:
+
+<Tabs className="wiki-tabs">
+<Tab label={<>Dev & Marketing Fund<Tag tone="success">live</Tag></>}>
+
+The XRAY/Network Dev & Marketing Fund is a dedicated allocation of XRAY tokens reserved to support the ongoing development, maintenance, and growth of the XRAY ecosystem. This fund is used to incentivize developers, contribute to protocol upgrades, finance infrastructure improvements, and accelerate innovation across the platform.
+
+<DevFund />
+
+</Tab>
+<Tab label={<>Stage 1<Tag>end</Tag></>}>
+
+This stage is designed to reward early adopters and XRAY token holders. ISPO participants receive a share of the XRAY token supply allocated for the 0% Fee ISPO, based on the amount of ADA they delegate to XRAY staking pools. An alternative way to earn rewards is through a snapshot-based distribution, which captures the state of the Cardano blockchain at a specific point in time, recording the number of XRAY tokens (or DEX LP tokens) held by each wallet. Any remaining tokens at the end of this stage were distributed among all participants proportionally, based on both the duration and the amount of tokens held.
+
+<Stage1Stats />
+
+<Tabs className="wiki-tabs">
+<Tab label="0% Fee ISPO">
+    <IspoChart />
+</Tab>
+<Tab label="XRAY Staking">
+    <StakingChart />
+</Tab>
+<Tab label="Participants">
+    <Participants />
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab label={<>Stage 2<Tag tone="success">live</Tag></>}>
+
+This stage is designed to reward adopters and DApps that are actively using the XRAY token. The distribution is handled through a community-driven governance process, where holders can vote on proposals to allocate tokens to specific projects or initiatives. This ensures that the distribution is aligned with the needs and interests of the community.
+
+<Stage2 />
+
+</Tab>
+</Tabs>

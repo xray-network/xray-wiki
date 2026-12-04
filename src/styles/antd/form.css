@@ -1,5 +1,0 @@
-@reference "../tailwind.css";
-
-.ant-form-item-explain {
-  @apply text-sm!;
-}
