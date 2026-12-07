@@ -12,6 +12,15 @@ const ICONS = {
   chevronLeft: "M15.75 19.5 8.25 12l7.5-7.5",
   chevronRight: "m8.25 4.5 7.5 7.5-7.5 7.5",
   arrowUpRight: "m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25",
+  arrowRight: "M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3",
+}
+
+/**
+ * An arrow drawn as SVG, so it looks the same on every system (text arrows come from whatever font has them): → to a
+ * page, ↗ out to another site. Sized to the text around it. Styles: wiki.css, "Arrows".
+ */
+export function Arrow({ out = false }: { out?: boolean }) {
+  return <Icon name={out ? "arrowUpRight" : "arrowRight"} className="wiki-arrow" />
 }
 
 export function Icon({ name, className }: { name: keyof typeof ICONS; className?: string }) {

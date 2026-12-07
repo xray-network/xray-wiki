@@ -300,18 +300,6 @@ html .rp-sidebar-item--active:hover {
   background: transparent;
 }
 
-/* The project version, just before the search box. */
-html .wiki-version {
-  flex: none;
-  padding: 5px 7px;
-  border: 1px solid var(--xr-border-strong);
-  border-radius: 4px;
-  color: var(--xr-fg-secondary);
-  font: 500 11px/1 var(--xr-font-mono);
-  letter-spacing: .04em;
-  white-space: nowrap;
-}
-
 html .rp-sidebar-menu,
 html .rp-doc-layout__outline {
   background: var(--xr-canvas);
@@ -1526,11 +1514,10 @@ html .rp-doc details:not(:where(.rp-not-doc *)) > :last-child:not(summary) {
   }
 }
 
-/* Middle widths: the top bar's section links and the version badge do not fit beside the search box (the bar would
-   scroll sideways); the sidebar and the menu button carry the same links. */
+/* Middle widths: the top bar's section links do not fit beside the search box (the bar would scroll sideways); the
+   sidebar and the menu button carry the same links. */
 @media (max-width: 1000px) {
-  html .rp-nav-menu--right,
-  html .wiki-version {
+  html .rp-nav-menu--right {
     display: none;
   }
 }

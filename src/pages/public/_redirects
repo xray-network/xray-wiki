@@ -1,0 +1,7 @@
+# Cloudflare static-asset redirects. Pages that moved keep their old addresses working (/xray-app itself now serves
+# the XRAY/App overview, /xray-app/).
+/xray-app.html /xray-app/ 301
+/xray-tokenomics /xray-token/tokenomics 301
+/xray-tokenomics.html /xray-token/tokenomics 301
+/xray-network /about 301
+/xray-network.html /about 301

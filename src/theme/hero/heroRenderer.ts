@@ -1,9 +1,11 @@
 import { createGrid, spacing, firstY } from "./heroGrid"
 import { firstRaySymbol, raySymbol, strokeSymbol, symbolAt, symbolCount } from "./heroSymbols"
-import { POINTER_REACH, SLOPE, createRay, pointerHalfWidth, rayFrame, rayHalfWidth, type Ray, type RayState } from "./heroRays"
+import { MAX_DRAW, POINTER_REACH, SLOPE, createRay, pointerHalfWidth, rayFrame, rayHalfWidth, releaseRay, type Ray, type RayState } from "./heroRays"
 
 const alphaEpsilon = 1 / 1024
 const maxRays = 10
+/** Rays at once, shots included: rapid fire replaces the oldest ray instead of waiting for it. */
+const maxShots = 16
 
 export function createHeroRenderer(canvas: HTMLCanvasElement, background: HTMLCanvasElement, hero: Element): () => void {
   const ctx = canvas.getContext("2d")
@@ -25,6 +27,8 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, background: HTMLCa
   let pixelY = new Int32Array(points.length)
   let frame = 0, lastPaint = 0, lastMove = 0
   let wakeTimer = 0, nextAmbientRay = 0
+  /** The shot being drawn, until it is released. */
+  let held: Ray | null = null
   const rays: Ray[] = []
   const rayState: RayState = { front: 0, topY: 0, headY: 0, envelope: 0, dissolving: false }
   let hasPointer = false
@@ -89,6 +93,7 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, background: HTMLCa
     cancelAnimationFrame(frame)
     window.clearTimeout(wakeTimer)
     wakeTimer = nextAmbientRay = 0
+    held = null
     rays.length = 0
     rayStrength.fill(0)
     frame = 0
@@ -161,6 +166,8 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, background: HTMLCa
       hoverDirty = false
     }
     pruneRays(now)
+    // A bow is not held forever: a long draw fires by itself.
+    if (held && now - held.start > MAX_DRAW) { releaseRay(held, now); held = null }
     if (now >= nextAmbientRay && rays.length < maxRays) {
       const ray = createRay(now, width, height)
       rays.push(ray)
@@ -299,19 +306,34 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, background: HTMLCa
     if ((event as PointerEvent).pointerType !== "mouse") onMove(event)
   }
   // Clicks add rays without changing the ambient schedule or interrupting a ray in flight.
+  // Fire on press, not on click: the shot is drawn the moment the button goes down.
   const onLaunch = (event: Event) => {
-    const { clientX, clientY, target } = event as MouseEvent
-    if (!canAnimate() || (target as Element | null)?.closest?.("a, button")) return
+    const { clientX, clientY, target, button, isPrimary } = event as PointerEvent
+    if (!canAnimate() || button !== 0 || isPrimary === false) return
+    if ((target as Element | null)?.closest?.("a, button, input, textarea, select")) return
     const now = performance.now()
     pruneRays(now)
-    if (rays.length >= maxRays) return
+    while (rays.length >= maxShots) rays.shift()
     const rect = canvas.getBoundingClientRect()
     // Start on a grid mark so even a click between marks lights up on the first frame.
     const col = Math.max(minColumn, Math.min(maxColumn, Math.round((clientX - rect.left) / spacing)))
     const row = Math.max(minRow, Math.min(maxRow, Math.round((clientY - rect.top - firstY) / spacing)))
     const point = points[row * columns + col]
     if (!point) return
-    rays.push(createRay(now, width, height, point))
+    if (held) releaseRay(held, now)
+    const shot = createRay(now, width, height, point)
+    rays.push(shot)
+    held = shot
+    // Draw the first frame now rather than on the next one.
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+    tick(now)
+  }
+  // Release the held shot: on the button going up anywhere, a cancelled press, or after the longest hold.
+  const onRelease = (event?: Event) => {
+    if ((event as PointerEvent | undefined)?.isPrimary === false || !held) return
+    releaseRay(held, performance.now())
+    held = null
     wake()
   }
   const onEndContact = (event: Event) => {
@@ -331,7 +353,10 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, background: HTMLCa
   hero.addEventListener("pointerup", onEndContact, { passive: true })
   hero.addEventListener("pointercancel", onEndContact, { passive: true })
   hero.addEventListener("pointerleave", onLeave)
-  hero.addEventListener("click", onLaunch)
+  hero.addEventListener("pointerdown", onLaunch, { passive: true })
+  window.addEventListener("pointerup", onRelease, { passive: true })
+  window.addEventListener("pointercancel", onRelease, { passive: true })
+  window.addEventListener("blur", onRelease)
   reducedMotion.addEventListener("change", syncPlayback)
   document.addEventListener("visibilitychange", syncPlayback)
   window.addEventListener("resize", resize)
@@ -349,7 +374,10 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, background: HTMLCa
     hero.removeEventListener("pointerup", onEndContact)
     hero.removeEventListener("pointercancel", onEndContact)
     hero.removeEventListener("pointerleave", onLeave)
-    hero.removeEventListener("click", onLaunch)
+    hero.removeEventListener("pointerdown", onLaunch)
+    window.removeEventListener("pointerup", onRelease)
+    window.removeEventListener("pointercancel", onRelease)
+    window.removeEventListener("blur", onRelease)
     reducedMotion.removeEventListener("change", syncPlayback)
     document.removeEventListener("visibilitychange", syncPlayback)
     window.removeEventListener("resize", resize)

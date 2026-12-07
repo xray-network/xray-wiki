@@ -4,13 +4,17 @@ Public URL: https://wiki.xraynetwork.io/
 
 This independent Rspress app uses the SPECTRE docs structure, theme, and animated hero (`src/theme`, shared with
 the other XRAY wikis, such as `xray-mini-app-graph/wiki`; keep it identical to them).
-The home page groups the wiki into section blocks: our services (product wikis, ecosystem, developers), mini apps
-(build, Cardano, DeFi/governance/AI), and the general pages. The wiki's own pages (tokenomics, metrics, roadmap,
-updates, ecosystem, developer and legal pages, and the Mini Apps overview at `/mini-apps/`) keep their original paths.
+The home page is the hero, then one section per category (General, XRAY/Token, XRAY/App with the mini apps,
+Blockchains, Developers) as ruled card grids; their content is `src/components/Home.tsx`. The sidebar
+(`rspress.config.ts`) follows the homepage's menu (`../homepage`): XRAY/Network and XRAY/Token, then Services,
+Blockchains, Developers and Legal. Pages other than the legal ones are empty stubs, to be filled in. XRAY/Network's pages sit at the
+top level; XRAY/Token's, XRAY/App's, Blockchains' and Developers' under their own paths (`/xray-token/`, `/xray-app/`,
+`/blockchains/`, `/developers/`);
+`src/pages/public/_redirects` sends moved addresses on.
 
 ## Pages and data
 
-- `rspress.config.ts` lists the sidebar sections (General, Ecosystem, Developers, Legal).
+- `rspress.config.ts` lists the sidebar sections (General, Developers, Legal).
 - `src/components` holds the data views (plain React, no UI kit) and `wiki.css`, loaded on every page through
   `globalStyles`. Views fetch in the browser after render, show a retry when a source is down, and load charts and
   lists in tabs only when the tab opens. The Stage 1 participant list loads whole and is searched, sorted and paged in the browser.
@@ -32,7 +36,7 @@ npm run build --workspaces=false
 npm run deploy --workspaces=false
 ```
 
-Development and preview use port 10005. The `wiki-xray-network-docs` Worker serves `build`
+Development and preview use port 10006. The `wiki-xray-network-docs` Worker serves `build`
 through the fallback `wiki.xraynetwork.io/*` route. Rspress builds with base `/`; Wrangler uploads
 `build/` so requests keep that prefix. The build does not deploy.
 
@@ -62,5 +66,9 @@ links use full URLs so navigation loads each destination app with its own router
 | Minterr | `/mini-apps/minterr/` |
 | Swap | `/mini-apps/swap/` |
 
-Cloudflare routes each project prefix to its own Worker; the root Worker owns `/` and
-the `/mini-apps/` overview. Deploy each project Worker for its cards to resolve in production.
+Cloudflare routes each project prefix to its own Worker; the root Worker owns `/` and has no page under `/mini-apps/`:
+every `/mini-apps/*` address, the overview included, belongs to the mini app Workers, and this wiki links there with a
+full page load. Deploy each project Worker for its links to resolve in production. The home page lists the mini apps
+live from the XRAY/App registry (`https://mini-app-registry.xray.app`, `GET /api/v1/mini-apps`, through
+`@xray-network/xray-app-registry-client`). The registry answers reads from any origin, so the wiki needs no CORS
+entry there.

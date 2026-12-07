@@ -1,19 +1,23 @@
 import "./theme.css"
 import { createElement, forwardRef, Fragment } from "react"
 import { Layout as DefaultLayout, Link as DefaultLink, type LayoutProps, type LinkProps } from "@rspress/core/theme-original"
-import pkg from "../../package.json"
 import { NavTitle } from "./NavTitle"
 import { PageArrows } from "./PageArrows"
+import { NotFound } from "../components/NotFound"
+import { Footer } from "../components/Footer"
+import { CookieNotice } from "../components/Cookies"
 
-// The wiki's version from its package.json (bumped by hand or by an agent on release), before the search box.
 export const Layout = (props: LayoutProps) =>
   createElement(DefaultLayout, {
     ...props,
     // The logo with the product name inside its box.
     navTitle: createElement(NavTitle),
-    beforeNavMenu: createElement(Fragment, null, pkg.version ? createElement("span", { className: "wiki-version" }, `v${pkg.version}`) : null, props.beforeNavMenu),
     // Previous / next arrows on the right of the page title.
     beforeDocContent: createElement(Fragment, null, createElement(PageArrows), props.beforeDocContent),
+    // The wiki's footer (src/components/Footer.tsx), at the end of the content column: every page, by section.
+    afterDocFooter: createElement(Fragment, null, props.afterDocFooter, createElement(Footer)),
+    // The cookie notice (src/components/Cookies.tsx), on every page.
+    bottom: createElement(Fragment, null, props.bottom, createElement(CookieNotice)),
   })
 
 // Each wiki is an independent app. Cross-wiki links must load its own router.
@@ -27,6 +31,9 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) =>
 Link.displayName = "Link"
 
 export * from "@rspress/core/theme-original"
+
+// The 404 page: the wiki's own (src/components/NotFound.tsx), in place of Rspress's.
+export { NotFound as NotFoundLayout }
 
 // The theme switch's sun and moon (Rspress's SwitchAppearance takes IconSun and IconMoon from this theme): the
 // XRAY/Design kit's outline icons, Heroicons v2.2.0 (MIT, Copyright (c) Tailwind Labs, Inc.). The fill Rspress

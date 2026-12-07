@@ -1,31 +1,101 @@
 import { defineConfig } from "@rspress/core"
 
-// The wiki's own pages, by section. The sidebar and the home page's section blocks read the same order.
+// The wiki's pages, in sections that open and close from their labels. XRAY/Network starts open, the other sections
+// closed; pages with sub-pages start closed. A section or page holding the current
+// page opens itself. The sections follow the homepage's menu (../homepage, app/site.ts): XRAY/Network and XRAY/Token
+// are its About menu; Services is its Products and Services together.
 const sidebar = [
-  { sectionHeaderText: "General" },
-  { text: "XRAY Tokenomics", link: "/xray-tokenomics" },
-  { text: "Ecosystem Metrics", link: "/ecosystem-metrics" },
-  { text: "Roadmap", link: "/roadmap" },
-  { text: "Latest Updates", link: "/latest-updates" },
-  { text: "GitHub Updates", link: "/github-updates" },
-  { text: "Social Media", link: "/social-media" },
-  { text: "Install App (PWA)", link: "/install-app-pwa" },
-  { sectionHeaderText: "Ecosystem" },
-  { text: "XRAY/Network", link: "/xray-network" },
-  { text: "XRAY/Foundation", link: "/xray-foundation" },
-  { text: "XRAY/App", link: "/xray-app" },
-  { text: "XRAY/Vault", link: "/xray-vault" },
-  { text: "Mini Apps", link: "/mini-apps/" },
-  { sectionHeaderText: "Developers" },
-  { text: "XRAY/Builder", link: "/dev/xray-builder" },
-  { text: "XRAY/Graph", link: "/dev/xray-graph" },
-  { text: "XRAY/Vault", link: "/dev/xray-vault" },
-  { text: "Mini Apps SDK", link: "/dev/mini-apps-sdk" },
-  { text: "CardanoWeb3.js", link: "/dev/cardano-web3-js" },
-  { sectionHeaderText: "Legal" },
-  { text: "Terms of Service", link: "/terms-of-service" },
-  { text: "Privacy Policy", link: "/privacy-policy" },
+  { text: "Home", link: "/" },
+  {
+    text: "XRAY/Network",
+    collapsible: true,
+    collapsed: false,
+    items: [
+      { text: "About", link: "/about" },
+      { text: "Roadmap", link: "/roadmap" },
+      { text: "Stats", link: "/stats" },
+      { text: "Socials", link: "/social-media" },
+    ],
+  },
+  {
+    text: "XRAY/Token",
+    collapsible: true,
+    collapsed: true,
+    items: [
+      { text: "Overview", link: "/xray-token/" },
+      { text: "Distribution", link: "/xray-token/distribution" },
+      { text: "Tokenomics", link: "/xray-token/tokenomics" },
+    ],
+  },
+  {
+    text: "Services",
+    collapsible: true,
+    collapsed: true,
+    items: [
+      { text: "Overview", link: "/services/" },
+      {
+        text: "XRAY/App",
+        collapsible: true,
+        collapsed: true,
+        items: [
+          { text: "Overview", link: "/xray-app/" },
+          // Using XRAY/App on the web and installing it as an app (PWA).
+          { text: "Get the App", link: "/xray-app/get-the-app" },
+          // Not /mini-apps/: everything under it belongs to the mini app workers in production.
+          { text: "Mini Apps", link: "/xray-app/mini-apps" },
+        ],
+      },
+      { text: "XRAY/Vault", link: "/xray-vault" },
+      { text: "XRAY/ID", link: "/xray-id" },
+      { text: "XRAY/Graph", link: "/xray-graph" },
+      { text: "Stake Pools", link: "/stake-pools" },
+    ],
+  },
+  {
+    text: "Blockchains",
+    collapsible: true,
+    collapsed: true,
+    items: [
+      { text: "Overview", link: "/blockchains/" },
+      { text: "Cardano", link: "/blockchains/cardano" },
+      { text: "Midnight", link: "/blockchains/midnight" },
+      { text: "Bitcoin", link: "/blockchains/bitcoin" },
+      { text: "Ethereum", link: "/blockchains/ethereum" },
+      { text: "Base", link: "/blockchains/base" },
+      { text: "Solana", link: "/blockchains/solana" },
+      { text: "TON", link: "/blockchains/ton" },
+    ],
+  },
+  {
+    text: "Developers",
+    collapsible: true,
+    collapsed: true,
+    items: [
+      { text: "Get Started", link: "/developers/" },
+      { text: "XRAY/Libs SDK", link: "/developers/xray-libs" },
+      { text: "XRAY/Graph Data APIs", link: "/developers/blockchain-data-api" },
+      { text: "Mini App Registry API", link: "/developers/mini-app-registry-api" },
+      { text: "Stats API", link: "/developers/stats-api" },
+      // Off-site: opens in a new tab, with a ↗ (wiki.css, "Sidebar: external links").
+      { text: "GitHub", link: "https://github.com/xray-network" },
+    ],
+  },
+  {
+    text: "Legal",
+    collapsible: true,
+    collapsed: true,
+    items: [
+      { text: "Terms of Service", link: "/terms-of-service" },
+      { text: "Privacy Policy", link: "/privacy-policy" },
+      // The brand page is its own worker in production (/brand/), so the link is a full page load.
+      { text: "Brand", link: "/brand/" },
+    ],
+  },
 ]
+
+// The GitHub mark (24px grid), drawn at 18px in the text color.
+const githubIcon =
+  '<svg role="img" aria-label="GitHub" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.94 0-1.3.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.7.82.57A12 12 0 0 0 12 .3"/></svg>'
 
 export default defineConfig({
   root: "src/pages",
@@ -56,6 +126,10 @@ export default defineConfig({
     darkMode: "dark",
     enableAppearanceAnimation: false,
     nav: [],
+    // The GitHub icon in the top bar (in the menu on narrow screens): this wiki's repository. Our own mark, not
+    // Rspress's: 18px beside the theme switch's 20px outline icons, and named for screen readers (Rspress's link has
+    // no label).
+    socialLinks: [{ icon: { svg: githubIcon }, mode: "link", content: "https://github.com/xray-network/xray-wiki" }],
     sidebar: { "/": sidebar },
   },
 })

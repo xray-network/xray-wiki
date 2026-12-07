@@ -48,6 +48,7 @@ const Arrow = ({ direction }: { direction: Direction }) => (
  */
 export function PageArrows() {
   const { frontmatter } = useFrontmatter()
+  const { pathname } = useLocation()
   const { prevPage, nextPage } = usePageNeighbours()
   const root = useRef<HTMLElement>(null)
 
@@ -66,7 +67,9 @@ export function PageArrows() {
     return () => window.removeEventListener("keydown", onKey)
   }, [])
 
-  if (frontmatter.pageType === "home" || (!prevPage && !nextPage)) return null
+  // The home page is in the sidebar (as its first item), but its hero carries no title row for the arrows.
+  const isHome = frontmatter.pageType === "home" || pageKey(decodeURIComponent(pathname)) === "/"
+  if (isHome || (!prevPage && !nextPage)) return null
 
   const arrow = (page: Page | null, direction: Direction) => {
     const label = direction === "previous" ? "Previous" : "Next"

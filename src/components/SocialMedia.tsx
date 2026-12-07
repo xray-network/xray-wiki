@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 import { normalizeImagePath } from "@rspress/core/runtime"
+import { Arrow } from "./ui"
 
 // The only official XRAY/Network channels. Icons are single-color marks in public/social, drawn in the text color.
 const CHANNELS = [
@@ -27,7 +28,7 @@ export default function SocialMedia() {
             {channel.social}
           </span>
           <span className="wiki-social__arrow" aria-hidden="true">
-            ↗
+            <Arrow out />
           </span>
         </a>
       ))}
