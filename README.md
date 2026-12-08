@@ -4,10 +4,10 @@ Public URL: https://wiki.xraynetwork.io/
 
 This independent Rspress app uses the SPECTRE docs structure, theme, and animated hero (`src/theme`, shared with
 the other XRAY wikis, such as `xray-mini-app-graph/wiki`; keep it identical to them).
-The home page is the hero, then one section per category (General, XRAY/Token, XRAY/App with the mini apps,
+The home page is the hero, then one section per category (General with Tokenomics, Services with XRAY/App and its mini apps, XRAY/Token, XRAY/Vault and XRAY/ID,
 Blockchains, Developers) as ruled card grids; their content is `src/components/Home.tsx`. The sidebar
-(`rspress.config.ts`) follows the homepage's menu (`../homepage`): XRAY/Network and XRAY/Token, then Services,
-Blockchains, Developers and Legal. Pages other than the legal ones are empty stubs, to be filled in. XRAY/Network's pages sit at the
+(`rspress.config.ts`) follows the homepage's menu (`../homepage`): XRAY/Network (with Tokenomics), then Services (with XRAY/Token),
+Blockchains, Developers and Legal. Pages other than the legal ones are empty stubs, to be filled in. XRAY/Network's pages, Tokenomics included, sit at the
 top level; XRAY/Token's, XRAY/App's, Blockchains' and Developers' under their own paths (`/xray-token/`, `/xray-app/`,
 `/blockchains/`, `/developers/`);
 `src/pages/public/_redirects` sends moved addresses on.
@@ -68,7 +68,4 @@ links use full URLs so navigation loads each destination app with its own router
 
 Cloudflare routes each project prefix to its own Worker; the root Worker owns `/` and has no page under `/mini-apps/`:
 every `/mini-apps/*` address, the overview included, belongs to the mini app Workers, and this wiki links there with a
-full page load. Deploy each project Worker for its links to resolve in production. The home page lists the mini apps
-live from the XRAY/App registry (`https://mini-app-registry.xray.app`, `GET /api/v1/mini-apps`, through
-`@xray-network/xray-app-registry-client`). The registry answers reads from any origin, so the wiki needs no CORS
-entry there.
+full page load. Deploy each project Worker for its links to resolve in production.

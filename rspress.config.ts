@@ -2,8 +2,8 @@ import { defineConfig } from "@rspress/core"
 
 // The wiki's pages, in sections that open and close from their labels. XRAY/Network starts open, the other sections
 // closed; pages with sub-pages start closed. A section or page holding the current
-// page opens itself. The sections follow the homepage's menu (../homepage, app/site.ts): XRAY/Network and XRAY/Token
-// are its About menu; Services is its Products and Services together.
+// page opens itself. The sections follow the homepage's menu (../homepage, app/site.ts): XRAY/Network, with Tokenomics
+// in it, is its About menu; Services, with XRAY/Token, is its Products and Services together.
 const sidebar = [
   { text: "Home", link: "/" },
   {
@@ -12,19 +12,10 @@ const sidebar = [
     collapsed: false,
     items: [
       { text: "About", link: "/about" },
+      { text: "Tokenomics", link: "/tokenomics" },
       { text: "Roadmap", link: "/roadmap" },
       { text: "Stats", link: "/stats" },
       { text: "Socials", link: "/social-media" },
-    ],
-  },
-  {
-    text: "XRAY/Token",
-    collapsible: true,
-    collapsed: true,
-    items: [
-      { text: "Overview", link: "/xray-token/" },
-      { text: "Distribution", link: "/xray-token/distribution" },
-      { text: "Tokenomics", link: "/xray-token/tokenomics" },
     ],
   },
   {
@@ -33,6 +24,7 @@ const sidebar = [
     collapsed: true,
     items: [
       { text: "Overview", link: "/services/" },
+      { text: "XRAY/Token", link: "/xray-token/" },
       {
         text: "XRAY/App",
         collapsible: true,
@@ -47,8 +39,6 @@ const sidebar = [
       },
       { text: "XRAY/Vault", link: "/xray-vault" },
       { text: "XRAY/ID", link: "/xray-id" },
-      { text: "XRAY/Graph", link: "/xray-graph" },
-      { text: "Stake Pools", link: "/stake-pools" },
     ],
   },
   {
@@ -72,10 +62,26 @@ const sidebar = [
     collapsed: true,
     items: [
       { text: "Get Started", link: "/developers/" },
-      { text: "XRAY/Libs SDK", link: "/developers/xray-libs" },
-      { text: "XRAY/Graph Data APIs", link: "/developers/blockchain-data-api" },
-      { text: "Mini App Registry API", link: "/developers/mini-app-registry-api" },
-      { text: "Stats API", link: "/developers/stats-api" },
+      {
+        text: "Tools",
+        collapsible: true,
+        collapsed: true,
+        items: [
+          { text: "XRAY/Libs SDK", link: "/developers/xray-libs" },
+          { text: "XRAY/Design", link: "/developers/xray-design" },
+          { text: "XRAY/Spectre", link: "/developers/xray-spectre" },
+        ],
+      },
+      {
+        text: "APIs",
+        collapsible: true,
+        collapsed: true,
+        items: [
+          { text: "XRAY/Graph Data APIs", link: "/developers/blockchain-data-api" },
+          { text: "Mini App Registry API", link: "/developers/mini-app-registry-api" },
+          { text: "Stats API", link: "/developers/stats-api" },
+        ],
+      },
       // Off-site: opens in a new tab, with a ↗ (wiki.css, "Sidebar: external links").
       { text: "GitHub", link: "https://github.com/xray-network" },
     ],

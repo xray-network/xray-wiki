@@ -1,14 +1,11 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { Link } from "@rspress/core/theme"
-import createRegistryClient, { type RegistryTypes } from "@xray-network/xray-app-registry-client"
-import type { Remote } from "./data"
-import { Arrow, RemoteState } from "./ui"
+import { Arrow } from "./ui"
 
 /**
  * The home page's sections under the hero: one per menu category, each a heading over a ruled grid of cards. A section
  * leads with a featured card (the category's main page, full height on the left, the rest beside it). A list card
- * takes a whole row beside it: a head like a secondary card's, then the mini apps (read live from the registry)
- * between dashed lines. Styles: wiki.css, "Home: categories".
+ * takes a whole row beside it: a head like a secondary card's, then its pages between dashed lines. Styles: wiki.css, "Home: categories".
  *
  * Where a link goes decides how it opens: a page of this wiki (`/…`) through the router, another XRAY wiki on this
  * domain (`wiki: true`, a separate worker) with a full page load, anything else (`https://…`) in a new tab.
@@ -24,44 +21,11 @@ type Card = Target & {
   meta?: string
   /** A list card, a whole row wide: these pages under its head. */
   items?: Item[]
-  /** A list card of every mini app the registry lists. */
-  miniApps?: boolean
+  /** A whole row wide beside the featured card, like a list card. */
+  wide?: boolean
 }
 /** A list card's entry: its name, then one line. */
 type Item = Target & { name: string; text: string }
-/** The XRAY/App mini app registry: the mini apps XRAY/App lists. */
-const REGISTRY_URL = "https://mini-app-registry.xray.app"
-
-/** A mini app as the registry lists it (`GET /api/v1/mini-apps`). */
-type MiniApp =
-  RegistryTypes.paths["/api/v1/mini-apps"]["get"]["responses"][200]["content"]["application/json"]["items"][number]
-
-/**
- * Every mini app the registry lists, fetched in the browser after the page renders (the static build has no data),
- * with a retry. The registry answers reads from any origin.
- */
-function useMiniApps(): Remote<MiniApp[]> {
-  const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState<{ data?: MiniApp[]; loading: boolean; error: boolean }>({ loading: true, error: false })
-  useEffect(() => {
-    let active = true
-    setState((previous) => ({ ...previous, loading: true, error: false }))
-    createRegistryClient(REGISTRY_URL)
-      .GET("/api/v1/mini-apps")
-      .then(({ data, response }) => {
-        if (!response.ok || !data) throw new Error(`Mini app registry: ${response.status}`)
-        if (active) setState({ data: data.items, loading: false, error: false })
-      })
-      .catch(() => {
-        if (active) setState({ loading: false, error: true })
-      })
-    return () => {
-      active = false
-    }
-  }, [attempt])
-  return { data: state.data, loading: state.loading, error: state.error, retry: () => setAttempt((n) => n + 1) }
-}
-
 type Section = {
   id: string
   eyebrow: string
@@ -80,7 +44,7 @@ const SECTIONS: Section[] = [
     id: "general",
     eyebrow: "General",
     title: "XRAY/Network",
-    lead: "What we build and why, where it is going, and how it is doing.",
+    lead: "What we build and why, the XRAY token, where it is going, and how it is doing.",
     more: { label: "About XRAY/Network", href: "/about" },
     featured: true,
     cards: [
@@ -90,10 +54,9 @@ const SECTIONS: Section[] = [
         href: "/about",
         text: "An open-source ecosystem across blockchains: one app for many chains, mini apps, a data API and libraries. At home on Cardano.",
       },
+      { title: "Tokenomics", tag: "Supply", href: "/tokenomics", text: "The supply in depth: allocation, release and use." },
       { title: "Roadmap", tag: "Plans", href: "/roadmap", text: "Milestones, done and in progress." },
       { title: "Stats", tag: "Live data", href: "/stats", text: "The figures behind the network, as they change." },
-      { title: "XRAY/Vault", tag: "Signing", href: "/xray-vault", text: "Remote signing; the keys stay on your device." },
-      { title: "XRAY/ID", tag: "Identity", href: "/xray-id", text: "Your identity across the XRAY ecosystem, held as an NFT." },
       {
         title: "Socials",
         tag: "Community",
@@ -103,31 +66,19 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "token",
-    eyebrow: "XRAY/Token",
-    title: "The XRAY token",
-    lead: "The supply, the price and the four funds, how the token was distributed, and its tokenomics in depth.",
-    more: { label: "Token overview", href: "/xray-token/" },
+    id: "services",
+    eyebrow: "Services",
+    title: "Services",
+    lead: "One app for every chain with the mini apps inside it, the XRAY token, remote signing, and your identity across XRAY.",
+    more: { label: "All services", href: "/services/" },
     featured: true,
     cards: [
       {
-        title: "XRAY/Token",
-        tag: "Token",
-        href: "/xray-token/",
-        text: "Supply, price and the four funds that hold the reserve, in one place.",
+        title: "Services",
+        tag: "Services",
+        href: "/services/",
+        text: "What XRAY runs: XRAY/App and its mini apps, the XRAY token, remote signing and identity.",
       },
-      { title: "Distribution", tag: "Distribution", href: "/xray-token/distribution", text: "Stage 1, Stage 2 and incidents." },
-      { title: "Tokenomics", tag: "Supply", href: "/xray-token/tokenomics", text: "The supply in depth: allocation, release and use." },
-    ],
-  },
-  {
-    id: "products",
-    eyebrow: "XRAY/App",
-    title: "XRAY/App",
-    lead: "One app for every chain, and the mini apps inside it.",
-    more: { label: "About XRAY/App", href: "/xray-app/" },
-    featured: true,
-    cards: [
       {
         title: "XRAY/App",
         tag: "App",
@@ -135,11 +86,19 @@ const SECTIONS: Section[] = [
         text: "One app for every chain, with mini apps inside: wallets, assets, explorers, staking, swaps and more.",
       },
       {
+        title: "XRAY/Token",
+        tag: "Token",
+        href: "/xray-token/",
+        text: "Supply, price and the four funds that hold the reserve, in one place.",
+      },
+      { title: "XRAY/Vault", tag: "Signing", href: "/xray-vault", text: "Remote signing; the keys stay on your device." },
+      { title: "XRAY/ID", tag: "Identity", href: "/xray-id", text: "Your identity across the XRAY ecosystem, held as an NFT." },
+      {
         title: "Mini Apps",
         tag: "Mini apps",
         href: "/xray-app/mini-apps",
         text: "Focused tools that run inside XRAY/App.",
-        miniApps: true,
+        wide: true,
       },
     ],
   },
@@ -152,11 +111,18 @@ const SECTIONS: Section[] = [
     featured: true,
     cards: [
       {
+        title: "Blockchains",
+        tag: "Overview",
+        href: "/blockchains/",
+        text: "Every chain XRAY/App supports, and where XRAY/Network itself runs: Cardano today.",
+      },
+      {
         title: "Cardano",
         tag: "Home of XRAY",
         meta: "ADA",
         href: "/blockchains/cardano",
         text: "Proof-of-stake smart contracts. Home of XRAY today: the token, the stake pools and XRAY/Graph.",
+        wide: true,
       },
       { title: "Midnight", tag: "Partner chain", meta: "NIGHT", href: "/blockchains/midnight", text: "Data protection on chain, a partner chain of Cardano." },
       { title: "Bitcoin", tag: "Layer 1", meta: "BTC", href: "/blockchains/bitcoin", text: "The first blockchain, and the largest by value." },
@@ -170,7 +136,7 @@ const SECTIONS: Section[] = [
     id: "developers",
     eyebrow: "Developers",
     title: "Build on XRAY",
-    lead: "Libraries, an SDK and a data API, all open source.",
+    lead: "Libraries, an SDK, protocols for coding agents and a data API, all open source.",
     more: { label: "Get started", href: "/developers/" },
     featured: true,
     cards: [
@@ -191,6 +157,18 @@ const SECTIONS: Section[] = [
         tag: "API",
         href: "/developers/blockchain-data-api",
         text: "Blockchain data for your app, Cardano first, from XRAY/Graph.",
+      },
+      {
+        title: "XRAY/Design",
+        tag: "UI kit",
+        href: "/developers/xray-design",
+        text: "A design protocol and copy-in UI kit for agents, in HTML and React.",
+      },
+      {
+        title: "XRAY/Spectre",
+        tag: "Agent protocol",
+        href: "/developers/xray-spectre",
+        text: "Plans, code, evidence and your decisions, kept in step by your coding agent.",
       },
     ],
   },
@@ -219,19 +197,20 @@ function To({ href, wiki, children, ...rest }: ToProps) {
   )
 }
 
-const isList = (card: Card) => !!card.items || !!card.miniApps
+/** Cards that take a whole row beside the featured card: list cards and wide ones. */
+const isWide = (card: Card) => !!card.items || !!card.wide
 
 /**
  * Column and row spans for the three-column grid, so every row is full: a featured card takes the left column for the
  * whole grid's height when at least three cards follow it (one row otherwise), the rest fill the two columns beside it
- * left to right (a list card takes both), and the last card stretches over whatever its row has left. `mid` is the
- * column span on middle widths, two columns: the featured card and list cards take a row, the rest go in pairs, and a
- * card left alone in its row (before a list card, or the last) takes it.
+ * left to right (a wide or list card takes both), and the last card stretches over whatever its row has left. `mid` is the
+ * column span on middle widths, two columns: the featured card and wide or list cards take a row, the rest go in pairs, and a
+ * card left alone in its row (before a wide or list card, or the last) takes it.
  */
 function spans(cards: Card[], featured: boolean) {
   const out: { col: number; row: number; mid: number }[] = []
   const rest = featured ? cards.slice(1) : cards
-  const cells = rest.reduce((n, card) => n + (isList(card) ? 2 : 1), 0)
+  const cells = rest.reduce((n, card) => n + (isWide(card) ? 2 : 1), 0)
   const rows = featured ? (rest.length >= 3 ? Math.ceil(cells / 2) : 1) : 0
   if (featured) out.push({ col: rest.length === 0 ? 3 : 1, row: rows, mid: 2 })
   const free = (r: number) => (r < rows ? 2 : 3)
@@ -240,10 +219,10 @@ function spans(cards: Card[], featured: boolean) {
   let paired = false
   rest.forEach((card, i) => {
     const last = i === rest.length - 1
-    const width = isList(card) ? Math.min(2, left) : 1
-    const alone = !isList(card) && !paired && (last || isList(rest[i + 1]))
-    out.push({ col: last ? left : width, row: 1, mid: isList(card) || alone ? 2 : 1 })
-    paired = !isList(card) && !paired && !alone
+    const width = isWide(card) ? Math.min(2, left) : 1
+    const alone = !isWide(card) && !paired && (last || isWide(rest[i + 1]))
+    out.push({ col: last ? left : width, row: 1, mid: isWide(card) || alone ? 2 : 1 })
+    paired = !isWide(card) && !paired && !alone
     left -= width
     if (left <= 0) left = free(++r)
   })
@@ -283,7 +262,6 @@ export function HomeSections() {
                       <span className="wiki-card__tag">{card.tag}</span>
                     </div>
                   )
-                  if (card.miniApps) return <MiniAppsCard key={card.title} card={card} top={top} style={style} />
                   if (card.items)
                     return (
                       <ListCard key={card.title} card={card} top={top} style={style}>
@@ -362,26 +340,5 @@ function ItemList({ items }: { items: Item[] }) {
         </li>
       ))}
     </ul>
-  )
-}
-
-/**
- * The mini apps card (XRAY/App): a list card of every mini app XRAY/App lists, read live from the registry. XRAY's own mini apps link to their wikis (/mini-apps/<id>/, separate workers); community ones to the app
- * itself. A placeholder while loading, a retry if the source is down.
- */
-function MiniAppsCard({ card, top, style }: Omit<ListCardProps, "children">) {
-  const remote = useMiniApps()
-  const items: Item[] = (remote.data ?? []).map((app) => ({
-    name: app.name,
-    text: app.description,
-    href: app.namespace === "xray" ? `/mini-apps/${app.id}/` : app.url,
-    wiki: app.namespace === "xray",
-  }))
-  return (
-    <ListCard card={card} top={top} style={style}>
-      <RemoteState remote={remote} rows={3}>
-        <ItemList items={items} />
-      </RemoteState>
-    </ListCard>
   )
 }
