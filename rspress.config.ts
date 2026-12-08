@@ -130,6 +130,7 @@ export default defineConfig({
   themeConfig: {
     fallbackHeadingTitle: false,
     darkMode: "dark",
+    // Off: the theme switch is our own (src/theme/SwitchAppearance.tsx) and draws the brand's ray instead.
     enableAppearanceAnimation: false,
     nav: [],
     // The GitHub icon in the top bar (in the menu on narrow screens): this wiki's repository. Our own mark, not
