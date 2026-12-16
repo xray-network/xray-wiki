@@ -8,8 +8,8 @@ The home page is the hero, then one section per category (General with Tokenomic
 Blockchains, Developers) as ruled card grids; their content is `src/components/Home.tsx`. The sidebar
 (`rspress.config.ts`) follows the homepage's menu (`../homepage`): XRAY/Network (with Tokenomics), then Services (with XRAY/Token),
 Blockchains, Developers and Legal. Pages other than the legal ones are empty stubs, to be filled in. XRAY/Network's pages, Tokenomics included, sit at the
-top level; XRAY/Token's, XRAY/App's, Blockchains' and Developers' under their own paths (`/xray-token/`, `/xray-app/`,
-`/blockchains/`, `/developers/`);
+top level; XRAY/Token's, Blockchains' and Developers' under their own paths (`/xray-token/`, `/blockchains/`,
+`/developers/`). XRAY/App's pages (`/xray-app/`) are the XRAY/App wiki's (`../xray-app/wiki`), linked with a full page load;
 `src/pages/public/_redirects` sends moved addresses on.
 
 ## Pages and data
@@ -45,27 +45,29 @@ through the fallback `wiki.xraynetwork.io/*` route. Rspress builds with base `/`
 Every project wiki has its own Rspress build, lockfile, and Wrangler Worker. The directory
 links use full URLs so navigation loads each destination app with its own router.
 
-| Project | Path |
-| --- | --- |
-| XRAY JS | `/js/` |
-| XRAY Cardano Lib | `/cardano-lib/` |
-| XRAY App | `/app/` |
-| XRAY Design | `/design/` |
-| SPECTRE | `/spectre/` |
-| Mini Apps overview | `/mini-apps/` |
-| Graph | `/mini-apps/graph/` |
-| Builder | `/mini-apps/builder/` |
-| Cardano Wallet | `/mini-apps/cardano-wallet/` |
-| Cardano Assets | `/mini-apps/cardano-assets/` |
-| Cardano Transactions | `/mini-apps/cardano-transactions/` |
-| Stake | `/mini-apps/stake/` |
-| AI | `/mini-apps/ai/` |
-| Cardano Explorer | `/mini-apps/cardano-explorer/` |
-| Governance | `/mini-apps/governance/` |
-| Launchpad | `/mini-apps/launchpad/` |
-| Minterr | `/mini-apps/minterr/` |
-| Swap | `/mini-apps/swap/` |
+| Project | Path | Worker |
+| --- | --- | --- |
+| XRAY/Network (this wiki) | `/` | `wiki-xray-network-docs` |
+| XRAY/App | `/xray-app/` | `wiki-xray-app-docs` |
+| XRAY/Libs | `/xray-libs/` | `wiki-xray-libs-docs` |
+| XRAY/Design | `/design/` | `wiki-xray-design-docs` |
+| XRAY/Spectre | `/spectre/` | `wiki-xray-spectre-docs` |
+| Brand | `/brand/` | `wiki-xray-brand-docs` |
+| AI | `/mini-apps/ai/` | `wiki-xray-mini-app-ai-docs` |
+| Builder | `/mini-apps/builder/` | `wiki-xray-mini-app-builder-docs` |
+| Cardano Assets | `/mini-apps/cardano-assets/` | `wiki-xray-mini-app-cardano-assets-docs` |
+| Cardano Explorer | `/mini-apps/cardano-explorer/` | `wiki-xray-mini-app-cardano-explorer-docs` |
+| Cardano Transactions | `/mini-apps/cardano-transactions/` | `wiki-xray-mini-app-cardano-transactions-docs` |
+| Cardano Wallet | `/mini-apps/cardano-wallet/` | `wiki-xray-mini-app-cardano-wallet-docs` |
+| Governance | `/mini-apps/governance/` | `wiki-xray-mini-app-governance-docs` |
+| Graph | `/mini-apps/graph/` | `wiki-xray-mini-app-graph-docs` |
+| Launchpad | `/mini-apps/launchpad/` | `wiki-xray-mini-app-launchpad-docs` |
+| Minterr | `/mini-apps/minterr/` | `wiki-xray-mini-app-minterr-docs` |
+| Stake | `/mini-apps/stake/` | `wiki-xray-mini-app-stake-docs` |
+| Swap | `/mini-apps/swap/` | `wiki-xray-mini-app-swap-docs` |
+
+Workers are named `wiki-xray-<project>-docs` after their repository.
 
 Cloudflare routes each project prefix to its own Worker; the root Worker owns `/` and has no page under `/mini-apps/`:
-every `/mini-apps/*` address, the overview included, belongs to the mini app Workers, and this wiki links there with a
+every `/mini-apps/*` address belongs to the mini app Workers (no Worker serves `/mini-apps/` itself), and this wiki links there with a
 full page load. Deploy each project Worker for its links to resolve in production.

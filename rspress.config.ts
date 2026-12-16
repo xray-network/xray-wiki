@@ -25,6 +25,8 @@ const sidebar = [
     items: [
       { text: "Overview", link: "/services/" },
       { text: "XRAY/Token", link: "/xray-token/" },
+      // XRAY/App's pages are their own worker in production (/xray-app/, ../xray-app/wiki), so these links are full
+      // page loads, as Brand's are.
       {
         text: "XRAY/App",
         collapsible: true,
@@ -33,12 +35,13 @@ const sidebar = [
           { text: "Overview", link: "/xray-app/" },
           // Using XRAY/App on the web and installing it as an app (PWA).
           { text: "Get the App", link: "/xray-app/get-the-app" },
-          // Not /mini-apps/: everything under it belongs to the mini app workers in production.
-          { text: "Mini Apps", link: "/xray-app/mini-apps" },
         ],
       },
       { text: "XRAY/Vault", link: "/xray-vault" },
       { text: "XRAY/ID", link: "/xray-id" },
+      // Not /mini-apps/: everything under it belongs to the mini app workers in production. This page is the XRAY/App
+      // worker's.
+      { text: "Mini Apps", link: "/xray-app/mini-apps" },
     ],
   },
   {
@@ -70,6 +73,7 @@ const sidebar = [
           { text: "XRAY/Libs SDK", link: "/developers/xray-libs" },
           { text: "XRAY/Design", link: "/developers/xray-design" },
           { text: "XRAY/Spectre", link: "/developers/xray-spectre" },
+          { text: "Mini App React Template", link: "/developers/mini-app-template-react" },
         ],
       },
       {
@@ -91,6 +95,8 @@ const sidebar = [
     collapsible: true,
     collapsed: true,
     items: [
+      // Off-site, as on the homepage (../homepage, app/site.ts): opens in a new tab, with a ↗.
+      { text: "XRAY/Foundation", link: "https://xray.foundation" },
       { text: "Terms of Service", link: "/terms-of-service" },
       { text: "Privacy Policy", link: "/privacy-policy" },
       // The brand page is its own worker in production (/brand/), so the link is a full page load.
