@@ -2,6 +2,8 @@ import { useContext, type KeyboardEvent, type MouseEvent } from "react"
 import { flushSync } from "react-dom"
 import { ThemeContext } from "@rspress/core/runtime"
 import { IconMoon, IconSun, SvgWrapper } from "@rspress/core/theme"
+// Production builds drop the default switch and its icon styles when we override it.
+import "@rspress/core/dist/theme/components/SwitchAppearance/index.css"
 
 // The theme switch, as on the homepage and the brand page (../visuals/brand): the new theme comes in as the ray. It
 // leaves the switch with its tip there and widens down to the bottom left, along the page's flow, until it covers the
