@@ -1,32 +1,91 @@
 ---
-title: "XRAY/Graph Marketplace API"
-description: "Search the XRAY/Graph marketplace, inspect service endpoints and retrieve usage statistics."
+title: "XRAY/Graph Data API"
+description: "Find an endpoint in XRAY/Graph, send a free request and use an access token for paid requests."
 ---
 
 import { AskAI } from "../../components/AskAI"
+import { RequestTabs } from "../../components/RequestTabs"
 import { ProjectLinks } from "../../components/ProjectLinks"
 
-# XRAY/Graph Marketplace API
+# XRAY/Graph Data API
 
-[XRAY/Graph](/xray-graph) is an API marketplace. Use the marketplace API to search the catalog,
-inspect service endpoints and retrieve usage statistics from your application.
-
-The catalog currently includes Cardano data APIs. To query Cardano transactions, for example,
-find Koios in the catalog and use the endpoint listed for that service.
+[XRAY/Graph](/xray-graph) is an API marketplace. Choose a service in the catalog, copy its gateway URL and call it from your application. You can try public routes for free or use a prepaid Graph balance for paid access.
 
 <ProjectLinks
-  primary={{ label: "API Reference", href: "https://graph.xray.app/output/api/" }}
-  secondary={{ label: "OpenAPI JSON", href: "https://graph.xray.app/output/api/openapi.json" }}
+  primary={{ kind: "website", href: "https://graph.xray.app/" }}
+  secondary={{ kind: "catalog", href: "https://graph.xray.app/explore" }}
 />
 
 ## Ask AI
 
 <AskAI topic="graph" />
 
-## Get started
+## Choose an endpoint
 
-Open the [service catalog](https://graph.xray.app/output/api/data/services) to see the JSON response.
-Choose a service name, then use `GET /data/services/{service_name}` under the same API base to inspect it.
+1. Open the [API catalog](https://graph.xray.app/explore) and search for a service or filter by type.
+2. Select an endpoint and check its supported methods, access rules and rate limits.
+3. Expand a route, enter the request path and parameters, then copy the full gateway URL from the generated request.
 
-The `@xray-network/xray-mini-app-graph-output-client` package provides typed requests.
-For the mini app’s documentation, visit the [Graph wiki](https://wiki.xraynetwork.io/mini-apps/xray-graph/).
+## Try a free request
+
+Select a **Free** route and omit the access token. For an HTTP GET request, replace the URL below with the full gateway URL from **Explore**, including any query parameters.
+
+<RequestTabs label="Free gateway request">
+
+```js wrapCode
+const url = "https://graph.xray.app/output/services/SERVICE/ENDPOINT/PATH"
+const response = await fetch(url)
+if (!response.ok) throw new Error(`Graph returned ${response.status}`)
+
+console.log(await response.text())
+```
+
+```sh wrapCode
+curl -fsS "https://graph.xray.app/output/services/SERVICE/ENDPOINT/PATH"
+```
+
+</RequestTabs>
+
+## How payment works
+
+For **Account** access, check **Price per Unit**, **Billing Unit** and **Currencies** on the endpoint page. Multiply the number of billable units by the unit price to estimate the cost.
+
+Graph quotes prices in USD and deducts charges from your **Graph balance**. It uses the first accepted currency with enough balance to cover the charge.
+
+## Make a paid request
+
+1. Open [Graph in XRAY/App](https://xray.app/xray/graph) and go to **Account**. If you need to authenticate, connect a Cardano account, select **Open Authentication** → **Create Token** and sign the message in your wallet.
+2. Check **Dashboard → Graph Balances**. Under **Access Tokens**, select **Create Access Token**, enter a name and choose **Issue Access Token**.
+3. Graph displays the access token once. Copy it and store it on your server as `XRAY_GRAPH_TOKEN`. Keep the management token separate for account administration.
+
+**Sending an access token selects paid access**, even on a route that also offers free requests. Replace the URL below with the Graph gateway URL for your **Account** route. Run the request on your server and send the token in the `X-XRAY-GRAPH-AUTH` header.
+
+<RequestTabs label="Paid gateway request">
+
+```js wrapCode
+const token = process.env.XRAY_GRAPH_TOKEN
+if (!token) throw new Error("Set XRAY_GRAPH_TOKEN first")
+
+const url = "https://graph.xray.app/output/services/SERVICE/ENDPOINT/PATH"
+const response = await fetch(url, {
+  headers: { "X-XRAY-GRAPH-AUTH": token },
+})
+if (!response.ok) throw new Error(`Graph returned ${response.status}`)
+
+console.log(await response.text())
+```
+
+```sh wrapCode
+curl -fsS -H "X-XRAY-GRAPH-AUTH: ${XRAY_GRAPH_TOKEN:?Set XRAY_GRAPH_TOKEN first}" \
+  "https://graph.xray.app/output/services/SERVICE/ENDPOINT/PATH"
+```
+
+</RequestTabs>
+
+Open **Access Tokens** and select the token to review its usage and spending. If your balance runs out, Graph declines the paid request. To use a free route again, omit the header.
+
+## API reference
+
+Use the [catalog JSON](https://graph.xray.app/output/api/data/services) to discover services from code. The [API reference](https://graph.xray.app/output/api/) and [OpenAPI document](https://graph.xray.app/output/api/openapi.json) describe the catalog, account and usage endpoints. The `@xray-network/xray-mini-app-graph-output-client` package provides a typed client.
+
+See [Graph statistics](/stats#graph) for daily requests across the marketplace and the [Graph wiki](https://wiki.xraynetwork.io/mini-apps/xray-graph/) for mini app documentation.

@@ -12,15 +12,19 @@ Developer tools and APIs live under `/developers/`.
 ## Pages and data
 
 - `rspress.config.ts` lists the sidebar sections (XRAY/Network, Products, Mini Apps, Blockchains, Developers, Legal).
-- `src/components` holds the data views (plain React, no UI kit) and `wiki.css`, loaded on every page through
-  `globalStyles`. Views fetch in the browser after render, show a retry when a source is down, and load charts and
-  lists in tabs only when the tab opens. The Stage 1 participant list loads whole and is searched, sorted and paged in the browser.
-- Data sources (`src/components/data.ts`): the XRAY/Stats API (`https://stats.xraynetwork.io/api`, from
-  `xray-network/homepage` `packages/stats-backend`) for the token, the funds and their payouts, pools, prices and
-  Stage 1 (summary, participants, ISPO and staking histories), all under `/funds`; XRAY/Graph
-  (`https://graph.xray.app/output/stats/*`) for service counters, server health and funding; and the roadmap and
-  latest updates from the `xray-network/projects-map` repository. The response types in `types.ts` mirror the
-  `@xray-network/homepage-stats-backend-client` schemas.
+- The English pages adapt the content of `../homepage/packages/frontend/app` to the wiki. Explanations and headings
+  are static MDX. Data comes from the same public APIs as the homepage, with no sibling checkout required to build.
+- React views in `src/components` share browser requests by URL for each page load. Failed requests can be retried.
+  Stage 1 charts load when visible. The participant table downloads its dataset on first expansion and searches,
+  sorts and paginates locally. Styles live in `src/components/wiki.css`.
+- `https://stats.xraynetwork.io/api` supplies the roadmap, token, funds and payouts, Stage 1 participants and histories,
+  prices, Cardano network and pool statistics, and development activity. Timestamped datasets show the UTC update
+  time and indicate when the API reports stale data.
+- The staking and network tabs use the same seven networks as the mini app directory. Only Cardano has live pool
+  and network data. USD figures use the latest `/prices` quote. The info buttons show the ADA quantities, and the
+  historical ISPO values use that same quote for a present-day comparison.
+- `https://graph.xray.app/output/api/data/stats` provides the last 24 hours and the daily history with a date range.
+  Its `/lifetime` endpoint supplies totals. The mini app registry supplies activity and listings by blockchain.
 - MDX pages must not use side-effect imports (`import "x.css"`): Rspress 2.0.21 fails to index them.
 
 Run commands from this directory, independently of the product workspace:

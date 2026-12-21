@@ -22,6 +22,8 @@ html:root:is(.rp-dark, .dark) {
 }
 
 .wiki-view {
+  min-width: 0;
+  container-type: inline-size;
   margin: 20px 0;
   color: var(--xr-fg-secondary);
   font-size: 14px;
@@ -61,54 +63,53 @@ html:root:is(.rp-dark, .dark) {
   white-space: nowrap;
 }
 
-/* ---- Tabs: Rspress's tabs, drawn as the theme's underline tabs with no frame ------------------------------------ */
-html .rp-tabs.wiki-tabs {
-  contain: none;
+/* API examples share one header with the active code block’s wrap and copy controls. */
+.wiki-request {
   margin: 24px 0;
-  border: 0;
-  border-radius: 0;
+  overflow: hidden;
+  border: var(--rp-code-block-border);
+  border-radius: var(--xr-radius-panel);
 }
 
-html .wiki-tabs > .rp-tabs__label {
-  gap: 24px;
-  padding: 0;
+.wiki-request [role="tablist"] {
+  display: flex;
+  gap: 12px;
+  height: 44px;
+  padding-inline: 12px 96px;
+  background: var(--rp-code-title-bg);
   border-bottom: 1px solid var(--xr-border);
-  background: transparent;
-  flex-wrap: nowrap;
-  overflow-x: auto;
 }
 
-html .wiki-tabs > .rp-tabs__label > .rp-tabs__label__item {
-  margin: 0 0 -1px;
-  padding: 10px 2px;
+.wiki-request [role="tab"] {
+  padding: 0 8px;
+  border: 0;
   border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--xr-fg-muted);
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-html .wiki-tabs > .rp-tabs__label > .rp-tabs__label__item--not-selected:hover {
   background: transparent;
   color: var(--xr-fg-secondary);
+  font: 500 14px/1 var(--xr-font-mono);
+  cursor: pointer;
 }
 
-html .wiki-tabs > .rp-tabs__label > .rp-tabs__label__item--selected,
-html.dark .wiki-tabs > .rp-tabs__label > .rp-tabs__label__item--selected {
+.wiki-request [role="tab"]:hover {
+  color: var(--xr-fg);
+}
+
+.wiki-request [role="tab"][aria-selected="true"] {
   border-bottom-color: var(--xr-link);
-  background: transparent;
   color: var(--xr-link);
 }
 
-html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
-  padding: 0;
+.wiki-request [role="tab"]:focus-visible {
+  outline: 2px solid var(--xr-link);
+  outline-offset: -3px;
 }
 
-.rp-tabs__label__item .wiki-tag {
-  margin-left: 6px;
-  vertical-align: 1px;
+html .wiki-request .rp-codeblock {
+  contain: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
 }
 
 /* ---- Stat tiles ----------------------------------------------------------------------------------------------- */
@@ -132,7 +133,7 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
 /* Hairlines between cells: each cell draws its right and bottom edge; the grid hides the outer ones. */
 .wiki-stats__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0 -1px -1px 0;
 }
 
@@ -141,7 +142,7 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: 16px 20px 18px;
+  padding: 16px;
   border-right: 1px solid var(--xr-border);
   border-bottom: 1px solid var(--xr-border);
 }
@@ -300,6 +301,7 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
 /* ---- Table ---------------------------------------------------------------------------------------------------- */
 .wiki-table {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -323,7 +325,7 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   background: var(--xr-panel);
 }
 
-.wiki-table table {
+.wiki-table__scroll table {
   display: table;
   width: 100%;
   margin: 0;
@@ -332,14 +334,14 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   font-size: 14px;
 }
 
-.wiki-table caption {
+.wiki-table__scroll caption {
   padding: 12px 16px;
   color: var(--xr-fg-muted);
   text-align: left;
 }
 
-.wiki-table th,
-.wiki-table td {
+.wiki-table__scroll th,
+.wiki-table__scroll td {
   padding: 10px 16px;
   border: 0;
   border-bottom: 1px solid var(--xr-border);
@@ -347,12 +349,12 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   vertical-align: middle;
 }
 
-.wiki-table tr {
+.wiki-table__scroll tr {
   border: 0;
   background: transparent;
 }
 
-.wiki-table th {
+.wiki-table__scroll th {
   background: var(--xr-surface);
   color: var(--xr-fg-muted);
   font: 500 11px/1.5 var(--xr-font-mono);
@@ -361,25 +363,25 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   white-space: nowrap;
 }
 
-.wiki-table td {
+.wiki-table__scroll td {
   color: var(--xr-fg-secondary);
   font-variant-numeric: tabular-nums;
 }
 
-.wiki-table td strong {
+.wiki-table__scroll td strong {
   color: var(--xr-fg);
   font-weight: 600;
 }
 
-.wiki-table :is(th, td)[data-align="end"] {
+.wiki-table__scroll :is(th, td)[data-align="end"] {
   text-align: right;
 }
 
-.wiki-table tbody tr:last-child td {
+.wiki-table__scroll tbody tr:last-child td {
   border-bottom: 0;
 }
 
-.wiki-table tbody tr:hover td {
+.wiki-table__scroll tbody tr:hover td {
   background: var(--xr-surface);
 }
 
@@ -624,7 +626,8 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   z-index: 2;
   display: grid;
   gap: 4px;
-  min-width: 200px;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 10px 12px;
   border: 1px solid var(--xr-border-strong);
   border-radius: var(--xr-radius);
@@ -649,124 +652,260 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
 
 .wiki-chart__row b {
   margin-left: auto;
-  padding-left: 12px;
   color: var(--xr-fg);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  text-align: right;
 }
 
-/* ---- Minting parameters --------------------------------------------------------------------------------------- */
-.wiki-mint {
-  margin: 20px 0;
-  border: 1px solid var(--xr-border-strong);
-  border-radius: var(--xr-radius-panel);
-  background: var(--xr-panel);
+/* Data sources and supporting records */
+.wiki-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--xr-fg-muted);
 }
 
-.wiki-mint__row {
+.wiki-source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wiki-source a:hover, .wiki-source span {
+  color: var(--xr-link);
+}
+
+.wiki-summary {
+  font-size: 15px;
+  margin-bottom: 0;
+}
+
+.wiki-pairs, .wiki-rows {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 0;
+}
+
+.wiki-rows li, .wiki-pairs > div {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 32px;
-  padding: 20px 24px;
-  border-bottom: 1px dashed var(--xr-border-strong);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--xr-border);
+  overflow-wrap: anywhere;
 }
 
-.wiki-mint__row > div {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  min-width: 0;
+.wiki-pairs > div {
+  grid-template-columns: minmax(125px, 28%) minmax(0, 1fr);
 }
 
-.wiki-mint__cap {
+.wiki-pairs dd, .wiki-rows li > :last-child {
+  margin: 0;
   color: var(--xr-fg);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -.02em;
-}
-
-.wiki-mint__amount {
-  color: var(--xr-fg);
-  font-size: 20px;
-  font-weight: 650;
-  line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 
-.wiki-mint__locked,
-.wiki-mint__swatch {
+.wiki-rows small, .wiki-rows li > time {
+  display: block;
+  color: var(--xr-fg-muted);
+  font-size: 13px;
+}
+
+/* Stats sections, funds and individual fund views */
+.wiki-segments {
+  margin-block: 24px;
+  min-width: 0;
+}
+
+.wiki-tab-anchor {
+  display: block;
+}
+
+.wiki-fund-split .wiki-skeleton {
+  /* Reserve the table's space so a direct link to the fund below stays in view. */
+  min-height: 270px;
+  align-content: start;
+}
+
+@container (max-width: 650px) {
+  .wiki-fund-split .wiki-skeleton {
+    min-height: 598px;
+  }
+}
+
+.wiki-segments > [role="tablist"] {
   display: flex;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--xr-surface);
+  border: 1px solid var(--xr-border);
+  margin-bottom: 20px;
+}
+
+.wiki-segments > [role="tablist"] > button {
+  display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--xr-radius);
+  background: transparent;
+  color: var(--xr-fg-secondary);
+  font: 500 14px/1 var(--xr-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.wiki-mint__locked {
-  color: var(--xr-success-fg);
+.wiki-segments > [role="tablist"] > button:hover {
+  color: var(--xr-fg);
 }
 
-.wiki-mint__locked svg {
-  width: 16px;
-  height: 16px;
+.wiki-segments > [role="tablist"] > [aria-selected="true"] {
+  background: var(--xr-hover);
+  color: var(--xr-fg);
 }
 
-.wiki-mint__swatch i {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+.wiki-segments > [role="tablist"] > button:focus-visible {
+  outline: 2px solid var(--xr-link);
+  outline-offset: -2px;
 }
 
-.wiki-mint__breakdown {
-  display: grid;
-  gap: 10px;
-  padding: 20px 24px 24px;
+.wiki-segments .wiki-segments {
+  margin-top: 0;
+}
+
+.wiki-fund-state {
+  padding: 0 7px;
+  color: var(--xr-fg-secondary);
+  border: 1px solid var(--xr-border-strong);
+  border-radius: var(--xr-radius-pill);
+  font: 500 10px/18px var(--xr-font-sans);
+}
+
+.wiki-fund-state[data-live="true"] {
+  color: var(--xr-link);
+  background: var(--xr-wash);
+  border-color: transparent;
+}
+
+.wiki-ledger :is(td, th):not(:first-child),
+.wiki-networks :is(td, th):nth-last-child(-n+2) {
+  text-align: right;
+}
+
+.wiki-ledger :is(td, th), .wiki-networks :is(td, th) {
+  padding-inline: 12px;
+  white-space: nowrap;
 }
 
 .wiki-mint__bar {
   display: flex;
   gap: 2px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 3px;
 }
 
-.wiki-mint__bar > span {
-  flex-grow: 0;
-  flex-shrink: 1;
-  min-width: 0;
-  height: 36px;
-  border-radius: 4px;
+.wiki-mint__swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.wiki-mint__bar--labels > span {
-  height: auto;
-  color: var(--xr-fg-secondary);
-  font: 500 12px/1.4 var(--xr-font-mono);
-  white-space: nowrap;
+.wiki-mint__swatch i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
 }
 
-@media (max-width: 640px) {
-  .wiki-mint__row {
+@container (max-width: 620px) {
+  .wiki-stats__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wiki-stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .wiki-stat {
+    padding: 12px;
+  }
+  .wiki-stat__value {
+    font-size: 17px;
+  }
+}
+
+/* Short comparison tables become labeled records on narrow pages. */
+@container (max-width: 650px) {
+  :is(.wiki-ledger, .wiki-networks) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :is(.wiki-ledger, .wiki-networks) tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 14px 16px;
+    gap: 5px;
+  }
+
+  :is(.wiki-ledger, .wiki-networks) tbody tr + tr {
+    border-top: 1px solid var(--xr-border);
+  }
+
+  :is(.wiki-ledger, .wiki-networks) tbody td {
+    border: 0;
+    padding: 0;
+    font-weight: 600;
+    color: var(--xr-fg);
+  }
+
+  :is(.wiki-ledger, .wiki-networks) td[data-label] {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 400;
+  }
+
+  :is(.wiki-ledger, .wiki-networks) td[data-label]::before {
+    content: attr(data-label);
+    color: var(--xr-fg-muted);
+  }
+}
+
+@container (max-width: 460px) {
+  .wiki-pairs > div, .wiki-rows li {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .wiki-mint__bar--labels > span {
+  .wiki-stat__label {
     font-size: 10px;
+    letter-spacing: .03em;
+  }
+  .wiki-chart {
+    padding-inline: 8px;
   }
 }
 
-/* ---- Roadmap -------------------------------------------------------------------------------------------------- */
-.wiki-roadmap + .wiki-roadmap {
-  margin-top: 40px;
+@container (max-width: 340px) {
+  .wiki-stats__grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-.wiki-roadmap__year {
-  margin: 0 0 20px;
-  color: var(--xr-fg);
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -.02em;
-}
-
+/* Roadmap */
 .wiki-timeline {
   margin: 0;
   padding: 0;
@@ -807,7 +946,7 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   color: var(--xr-link);
 }
 
-.wiki-timeline__item[data-status="completed"] .wiki-timeline__dot {
+.wiki-timeline__item[data-status="done"] .wiki-timeline__dot {
   color: var(--xr-success-fg);
 }
 
@@ -817,16 +956,11 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
 }
 
 .wiki-timeline__title {
+  margin: 0;
   color: var(--xr-fg);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.5;
-}
-
-.wiki-timeline__areas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 
 .wiki-timeline__text {
@@ -835,10 +969,23 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
 
 .wiki-timeline__steps {
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.wiki-timeline__steps small[data-status="done"] {
+  color: var(--xr-success-fg);
+}
+
+.wiki-timeline__steps small[data-status="in_progress"] {
+  color: var(--xr-link);
 }
 
 .wiki-timeline__steps li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: baseline;
   margin: 0;
   padding: 6px 0;
   border-bottom: 1px solid var(--xr-border);
@@ -1027,54 +1174,44 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   text-underline-offset: 4px;
 }
 
-.wiki-segments {
-  margin-block: 24px;
-  min-width: 0;
+/* Extend the theme’s first heading divider to every major section of a wiki article. */
+html .rp-doc h2.rp-toc-include:not(:where(.rp-not-doc *)) {
+  margin-top: clamp(32px, 4vw, 44px);
 }
 
-.wiki-segments > [role="tablist"] {
+html .rp-doc h2.rp-toc-include:not(:where(.rp-not-doc *))::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-bottom: clamp(24px, 3vw, 36px);
+  background: var(--xr-border-strong);
+}
+
+/* Keep the copy control in the title row, clear of the first line of code. */
+.rp-doc .rp-codeblock__title {
   display: flex;
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--xr-surface);
-  border: 1px solid var(--xr-border);
-  margin-bottom: 20px;
-}
-
-.wiki-segments > [role="tablist"] > button {
-  display: inline-flex;
-  flex: none;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--xr-radius);
-  background: transparent;
-  color: var(--xr-fg-secondary);
-  font: 500 14px/1 var(--xr-font-sans);
-  white-space: nowrap;
-  cursor: pointer;
+  height: 44px;
+  padding: 0 56px 0 18px;
 }
 
-.wiki-segments > [role="tablist"] > button:hover {
-  color: var(--xr-fg);
+.wiki-request .rp-code-button-group,
+.rp-doc .rp-codeblock__title + .rp-codeblock__content .rp-code-button-group {
+  top: -38px;
+  right: 12px;
 }
 
-.wiki-segments > [role="tablist"] > [aria-selected="true"] {
-  background: var(--xr-hover);
-  color: var(--xr-fg);
+.wiki-request .rp-code-button-group__button,
+.rp-doc .rp-codeblock__title + .rp-codeblock__content .rp-code-button-group__button {
+  width: 32px;
+  height: 32px;
+  opacity: 1;
 }
 
-.wiki-segments > [role="tablist"] > button:focus-visible {
-  outline: 2px solid var(--xr-link);
-  outline-offset: -2px;
+.rp-doc .rp-codeblock__content--wrap-code pre,
+.rp-doc .rp-codeblock__content--wrap-code code {
+  width: 100%;
 }
 
 /* Keep the divider above Ask AI and use ::before for the leading brand mark. */
@@ -1286,30 +1423,18 @@ html .wiki-actions .spectre-button {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.wiki-soon {
-  margin: 24px 0;
-  padding: 40px 24px;
-  border: 1px dashed var(--xr-border-strong);
-  border-radius: var(--xr-radius-panel);
-  text-align: center;
-}
-
-.wiki-soon strong {
-  display: block;
-  color: var(--xr-fg);
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.wiki-soon span {
+.wiki-chain-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding-block: 16px;
   color: var(--xr-fg-muted);
   font-size: 14px;
 }
 
-/* ---- Home: hero text ------------------------------------------------------------------------------------------
-   The hero is text only (no buttons, no link panel): the description larger than the theme's lead, then a smaller
-   paragraph in the muted color. */
-/* The text takes two thirds of the hero's column; the description and the paragraph fill it. */
+/* The introduction and prompt share a width. Live figures span the full grid. */
 .spectre-home .spectre-hero :is(.spectre-hero-copy, .wiki-prompt) {
   width: calc(100% * 2 / 3);
 }
@@ -1321,24 +1446,12 @@ html .wiki-actions .spectre-button {
   letter-spacing: -.01em;
 }
 
-.spectre-home .spectre-hero .wiki-hero-note {
-  max-width: none;
-  margin-top: 16px;
-  color: var(--xr-fg-muted);
-  font-size: 15px;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-
 @media (max-width: 768px) {
   .spectre-home .spectre-hero :is(.spectre-hero-copy, .wiki-prompt) {
     width: auto;
   }
   .spectre-home .spectre-hero .spectre-lead {
     font-size: 18px;
-  }
-  .spectre-home .spectre-hero .wiki-hero-note {
-    font-size: 14px;
   }
 }
 
@@ -1347,7 +1460,7 @@ html .wiki-actions .spectre-button {
    frame like the hero's link panel (rounded, a plus at each corner). Hairlines between cards are the grid's 1px gaps
    over the border color. Three columns on wide screens, with spans set per card so every row is full; two on middle
    widths; one on phones. A card's top row is a mono note (the path, or the asset) and an orange mono tag; then the
-   title, two lines of text and "Read more". A featured card leads with an orange dot, a larger title and a faint dot
+   title, two lines of text and "Read more". A featured card has a larger title and a faint dot
    field. List cards end in their pages, or the mini apps read live. Text rules carry .spectre-home: the
    theme's home resets (.spectre-home h3, .spectre-home a) load after this file. */
 /* 72px between sections (the theme's .spectre-browse pads 88px above and 72px below, which loads after this file). */
@@ -1435,9 +1548,6 @@ a.wiki-card:focus-visible {
 }
 
 .wiki-card__meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   min-width: 0;
   overflow: hidden;
   color: var(--xr-fg-muted);
@@ -1449,16 +1559,6 @@ a.wiki-card:focus-visible {
   flex: none;
   color: var(--xr-link);
   text-transform: uppercase;
-}
-
-/* The featured card's dot: an orange point in a faint ring. */
-.wiki-card__dot {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--xr-action);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xr-action) 25%, transparent);
 }
 
 /* Card titles are underlined in orange, like the list entries' names. */
@@ -2264,4 +2364,172 @@ html .rp-doc-layout__sidebar .rp-sidebar-item[target="_blank"]::after {
   background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Live figures above the hero artwork */
+.spectre-hero .wiki-facts {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px 12px;
+  margin: 0;
+  /* Keep the moving strokes behind the text clear of the letterforms. */
+  -webkit-text-stroke: 3px var(--xr-canvas);
+  paint-order: stroke fill;
+}
+
+.wiki-facts dt {
+  color: var(--xr-fg-muted);
+  font-size: 13px;
+}
+
+.spectre-home .wiki-facts a:hover {
+  color: var(--xr-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wiki-facts dd {
+  margin: 2px 0 0;
+  color: var(--xr-fg);
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 880px) {
+  .spectre-hero .wiki-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 480px) {
+  .spectre-hero .wiki-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Blockchain selectors and USD amounts */
+.wiki-chains {
+  margin-block: 20px;
+  color: var(--xr-fg-secondary);
+  line-height: 1.65;
+}
+
+.wiki-chains [role="tablist"] {
+  display: flex;
+  gap: 0 18px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--xr-border);
+}
+
+.wiki-chains [role="tab"] {
+  margin: 0 0 -1px;
+  padding: 10px 0;
+  color: var(--xr-fg-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font: 500 14px/1.5 var(--xr-font-sans);
+  cursor: pointer;
+}
+
+.wiki-chains [role="tab"][aria-selected="true"] {
+  color: var(--xr-link);
+  border-color: currentColor;
+}
+
+.wiki-chains [role="tab"]:hover {
+  color: var(--xr-link);
+}
+
+.wiki-chains h3 {
+  margin: 32px 0 8px;
+  color: var(--xr-fg);
+  font-size: 18px;
+  font-weight: 600;
+  scroll-margin-top: 128px;
+}
+
+.wiki-chains p {
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+
+.wiki-chains .wiki-table__scroll td {
+  white-space: nowrap;
+}
+
+@container (max-width: 500px) {
+  .wiki-chains .wiki-table__scroll :is(th, td) {
+    padding-inline: 5px;
+  }
+
+  .wiki-chains .wiki-table__scroll th {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .wiki-chains .wiki-table__scroll td {
+    font-size: 13px;
+  }
+
+  .wiki-chains .wiki-table :is(.wiki-sort, .wiki-amount, .wiki-copyable) {
+    gap: 2px;
+  }
+}
+
+@container (min-width: 621px) {
+  .wiki-chains .wiki-stats__grid:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.wiki-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+.wiki-amount svg {
+  color: var(--xr-fg-muted);
+  width: 15px;
+  height: 15px;
+}
+
+.wiki-amount:hover svg,
+.wiki-amount:focus-visible svg {
+  color: var(--xr-link);
+}
+
+.wiki-quote {
+  position: fixed;
+  z-index: 1100;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 4px;
+  box-sizing: border-box;
+  width: min(280px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border: 1px solid var(--xr-border-strong);
+  border-radius: var(--xr-radius);
+  background: var(--xr-panel);
+  color: var(--xr-fg-secondary);
+  pointer-events: none;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.wiki-quote strong {
+  color: var(--xr-fg);
+  font-weight: 600;
 }

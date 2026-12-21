@@ -4,6 +4,7 @@ description: "Read the public XRAY/App catalog and find individual mini apps by 
 ---
 
 import { AskAI } from "../../components/AskAI"
+import { RequestTabs } from "../../components/RequestTabs"
 import { ProjectLinks } from "../../components/ProjectLinks"
 
 # Mini App Registry API
@@ -12,8 +13,8 @@ The registry publishes the catalog used by [XRAY/App](/products/xray-app) and th
 Each entry includes a name, description, developer, icon, categories and supported blockchains.
 
 <ProjectLinks
-  primary={{ label: "API Reference", href: "https://mini-app-registry.xray.app/api/" }}
-  secondary={{ label: "OpenAPI JSON", href: "https://mini-app-registry.xray.app/api/openapi.json" }}
+  primary={{ kind: "reference", href: "https://mini-app-registry.xray.app/api/" }}
+  secondary={{ kind: "openapi", href: "https://mini-app-registry.xray.app/api/openapi.json" }}
 />
 
 ## Ask AI
@@ -22,12 +23,46 @@ Each entry includes a name, description, developer, icon, categories and support
 
 ## Get started
 
-Read the [public catalog](https://mini-app-registry.xray.app/api/v1/mini-apps) and use the `items` array.
-To narrow the results, filter by [blockchain and namespace](https://mini-app-registry.xray.app/api/v1/mini-apps?blockchain=cardano&namespace=xray).
+Request the [public catalog](https://mini-app-registry.xray.app/api/v1/mini-apps) and read the `items` array. Use the optional `blockchain` and `namespace` query parameters to filter the results.
 For typed requests, use the `@xray-network/xray-app-registry-client` package.
+
+## List published mini apps
+
+Use JavaScript to display documentation links and 30-day session counts, or curl to retrieve the full entries.
+
+<RequestTabs label="Published mini apps">
+
+```js wrapCode
+const url = "https://mini-app-registry.xray.app/api/v1/mini-apps"
+const response = await fetch(url)
+if (!response.ok) throw new Error(`Registry returned ${response.status}`)
+
+const { items } = await response.json()
+const wiki = "https://wiki.xraynetwork.io/mini-apps"
+
+console.table(items.map(app => ({
+  name: app.name,
+  sessions: app.activity.sessions.last_30_days,
+  docs: `${wiki}/${app.namespace}-${app.id}/`,
+})))
+```
+
+```sh wrapCode
+curl -fsS "https://mini-app-registry.xray.app/api/v1/mini-apps"
+```
+
+</RequestTabs>
 
 ## Link to an app
 
-Each mini app has a namespace and an ID. For example, the [Graph record](https://mini-app-registry.xray.app/api/v1/mini-apps/xray/graph)
-uses `xray` and `graph`. Its [documentation](https://wiki.xraynetwork.io/mini-apps/xray-graph/) lives at
-`/mini-apps/xray-graph/`, and [XRAY/App](https://xray.app/xray/graph) opens it at `/xray/graph`.
+Use the `namespace` and `id` fields from each registry entry to build its URLs.
+
+| Destination | URL |
+| --- | --- |
+| Registry entry | `https://mini-app-registry.xray.app/api/v1/mini-apps/{namespace}/{id}` |
+| Documentation | `https://wiki.xraynetwork.io/mini-apps/{namespace}-{id}/` |
+| Open in XRAY/App | `https://xray.app/{namespace}/{id}` |
+
+## Activity
+
+The [directory](/mini-apps/list) sorts entries by `activity.sessions.last_30_days`. The field `activity.active_accounts.last_30_days` counts accounts for that app over the same period. Use `activity.as_of` to show when the figures were last updated.

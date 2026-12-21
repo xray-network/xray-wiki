@@ -7,7 +7,6 @@ const CHANNELS = [
   { icon: "x", social: "X", username: "@xray_network", url: "https://x.com/xray_network" },
   { icon: "telegram", social: "Telegram", username: "@xray_community", url: "https://t.me/xray_community" },
   { icon: "discord", social: "Discord", username: "XRAY/Network", url: "https://discord.gg/WhZmm46APN" },
-  { icon: "bluesky", social: "Bluesky", username: "@xray-network", url: "https://bsky.app/profile/xray-network.bsky.social" },
   { icon: "medium", social: "Medium", username: "@xray-network", url: "https://xray-network.medium.com" },
   { icon: "youtube", social: "YouTube", username: "@xray-network", url: "https://www.youtube.com/@xray-network" },
   { icon: "github", social: "GitHub", username: "@xray-network", url: "https://github.com/xray-network" },

@@ -641,16 +641,6 @@ html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-plac
   min-width: 0;
 }
 
-/* The eyebrow over the headline is a small tag: a brand square, then mono caps. */
-.spectre-hero-copy > .spectre-eyebrow {
-  margin-bottom: 28px;
-  padding: 5px 10px 5px 8px;
-  border: 1px solid var(--xr-border-strong);
-  border-radius: 6px;
-  background: var(--xr-panel);
-  color: var(--xr-fg-secondary);
-}
-
 .spectre-hero h1 {
   max-width: 700px;
   margin: 0 0 24px;
@@ -845,26 +835,6 @@ html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-plac
   gap: 16px;
 }
 
-/* Section labels: mono caps after a small brand square. */
-.spectre-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--rp-c-text-3);
-  font: 500 11px/1.5 var(--rp-font-family-mono);
-  letter-spacing: .07em;
-  text-transform: uppercase;
-}
-
-.spectre-eyebrow::before {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 1.5px;
-  background: var(--xr-brand);
-}
-
 .spectre-start,
 .spectre-workflow,
 .spectre-browse {
@@ -883,7 +853,6 @@ html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-plac
 }
 
 .spectre-section-heading h2 {
-  margin-top: 12px;
   color: var(--rp-c-text-0);
   font-size: clamp(26px, 2.6vw, 34px);
   line-height: 1.2;

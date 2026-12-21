@@ -3,6 +3,8 @@ title: "Mini Apps"
 description: "Extensions for individual accounts in XRAY/App."
 ---
 
+import { AppFigures } from "../../components/MiniApps"
+
 # Mini Apps
 
 Mini apps extend [XRAY/App](/products/xray-app) with wallets, explorers and other tools. They communicate with
@@ -10,17 +12,24 @@ the host app through a shared protocol. Each account has its own selection of mi
 
 ## Find a mini app
 
-- Browse the [Mini Apps List](/mini-apps/list) for links to each project’s wiki.
-- Browse the [XRAY/Graph](/xray-graph) API marketplace to compare services, pricing and usage.
-- Delegate to a stake pool and track rewards with [XRAY/Stake](/xray-stake).
+Search the [Mini Apps List](/mini-apps/list) by name or filter by blockchain and category. Select **Read Full Documentation** to open a project’s wiki or **Open Mini App** to launch it in XRAY/App.
 
 ## Add a mini app
 
-Select an account in XRAY/App, then open the mini app catalog to choose a tool
-for that account. Availability depends on the blockchain. You can arrange or remove mini apps from your dashboard.
+Select an account in XRAY/App, open its catalog and add a mini app. You can arrange or remove mini apps from your dashboard.
+
+## Account access
+
+Each mini app runs in an isolated frame. It communicates with XRAY/App through the Mini App Bridge and can request data for the selected account. XRAY/App handles signing requests, so private keys stay outside the mini app.
+
+## Registry activity
+
+Sessions count visits across published apps. If one account visits several mini apps, each counts that account once in its own 30-day total.
+
+<AppFigures />
 
 ## Build a mini app
 
-The [React template](/developers/mini-app-template-react) provides a starting project.
+[Mini App Template React](/developers/mini-app-template-react) provides a starting project.
 [XRAY/Libs](/developers/xray-libs) includes the mini app SDK, and the
-[registry API](/developers/mini-app-registry-api) provides listing information.
+[registry API](/developers/mini-app-registry-api) provides listing information. Use [Builder](/developers/publish-mini-app) to test and debug your project inside XRAY/App.

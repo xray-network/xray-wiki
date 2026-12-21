@@ -8,12 +8,11 @@ import { ProjectLinks } from "../../components/ProjectLinks"
 
 # XRAY/Design
 
-XRAY/Design is a design system for building and maintaining interfaces. It brings together
-design tokens, HTML and React components, and instructions for working with a coding agent.
+XRAY/Design defines the colors, typography and spacing used across XRAY interfaces. Its design tokens cover light and dark themes for web and native apps. The project includes HTML and React examples and instructions for working with a coding agent.
 
 <ProjectLinks
-  primary={{ label: "Read Documentation", href: "https://wiki.xraynetwork.io/design/" }}
-  secondary={{ label: "GitHub", href: "https://github.com/xray-network/xray-design" }}
+  primary={{ kind: "docs", href: "https://wiki.xraynetwork.io/design/" }}
+  secondary={{ kind: "github", href: "https://github.com/xray-network/xray-design" }}
 />
 
 ## Ask AI
@@ -26,4 +25,38 @@ Choose a component in the design wiki and open the example for your framework.
 Copy the component into your project, connect it to your data and use the shared color and spacing tokens.
 Check its focus states and narrow-screen layout before reusing it across pages.
 
-For an XRAY/App project, start with the [Mini App React Template](/developers/mini-app-template-react).
+For an XRAY/App project, start with [Mini App Template React](/developers/mini-app-template-react).
+
+## Build a copy button
+
+Copy the [Button component](https://wiki.xraynetwork.io/design/components/button) and its CSS into a local `button` folder, then load the design tokens in your app. This React example uses the ghost variant for a secondary action and reports the result to screen readers.
+
+```jsx title="React JSX" wrapCode
+import { useState } from "react"
+import { Button } from "./button/button"
+
+export function CopyAddress({ address }) {
+  const [message, setMessage] = useState("")
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(address)
+      setMessage("Address copied")
+    } catch {
+      setMessage("Select the address and copy it manually")
+    }
+  }
+
+  return (
+    <div>
+      <code>{address}</code>
+      <Button variant="ghost" size="sm" onClick={copy}>
+        Copy address
+      </Button>
+      <span role="status">{message}</span>
+    </div>
+  )
+}
+```
+
+Pass a public address as the `address` prop. Test the button on localhost or HTTPS, where browsers allow clipboard access.

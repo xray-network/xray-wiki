@@ -5,14 +5,20 @@ description: "Remote signing for connected wallets and apps."
 
 # XRAY/Vault
 
-**In development.** XRAY/Vault is designed to review and sign transactions from connected apps and wallets.
+XRAY/Vault lets you review and sign transactions from connected apps and wallets on a separate device.
+
+**Status** · In development
+
+## Signing device
+
+XRAY/Vault runs in a browser on the device that holds the private keys. The owner creates or restores a signing account for each blockchain, then connects a wallet or app.
 
 ## Signing workflow
 
 1. A connected app sends a transaction to XRAY/Vault.
 2. XRAY/Vault displays the transaction details and fee for review.
 3. The user approves or rejects the request.
-4. If approved, XRAY/Vault returns the signature to the requesting app.
+4. If approved, XRAY/Vault returns the signature to the requesting app. The private key stays on the signing device.
 
 ## Integrations
 

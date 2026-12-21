@@ -1,24 +1,34 @@
 ---
 title: "XRAY/Stake"
-description: "Learn how stake pool delegation and reward tracking work in XRAY/App."
+description: "Compare XRAY/Network pools by blockchain, see delegated stake in USD and track rewards in XRAY/App."
 ---
 
+import { BlockchainStats } from "../components/StatsNetwork"
 import { ProjectLinks } from "../components/ProjectLinks"
 
 # XRAY/Stake
 
-XRAY/Stake is a [mini app](/mini-apps/) for delegating to XRAY/Network stake pools and tracking rewards.
-The [pool statistics](https://xraynetwork.io/stats#stake) show delegated stake, delegators and blocks produced.
+XRAY/Stake is a [mini app](/mini-apps/) for delegating stake to XRAY/Network pools and tracking rewards. Your account’s blockchain determines which pools you can choose.
 
 <ProjectLinks
-  primary={{ label: "Read Documentation", href: "https://wiki.xraynetwork.io/mini-apps/xray-stake/" }}
-  secondary={{ label: "Open XRAY/App", href: "https://xray.app/" }}
+  primary={{ kind: "docs", href: "https://wiki.xraynetwork.io/mini-apps/xray-stake/" }}
+  secondary={{ kind: "website", href: "https://xray.app/" }}
 />
 
 ## Get started
 
-1. Choose your account in [XRAY/App](/products/xray-app). Open XRAY/Stake when it’s available in your account’s catalog.
-2. Compare the pools for your network and select a pool.
-3. Review the delegation details in your connected wallet before confirming.
+1. Choose an account in [XRAY/App](/products/xray-app) and check its mini app catalog for XRAY/Stake.
+2. Compare pools on the selected blockchain. Use the pool ID to identify the pool in your wallet.
+3. Review the delegation request and sign it in your wallet.
 
-Return to XRAY/Stake to check the delegation and follow rewards. The reward schedule depends on the network.
+## How staking works
+
+Delegation lets a pool use your stake to help secure the blockchain. You keep control of your funds and private keys. Each blockchain sets its own reward schedule and rules for switching pools or ending delegation.
+
+## Pools
+
+Select a blockchain to explore pool activity. **Delegated stake** is the current USD value of assets delegated to XRAY/Network pools. Select a dollar amount to see the native asset and exchange rate.
+
+Sort by stake, delegators or lifetime blocks. Copy a pool ID using the button next to its ticker.
+
+<BlockchainStats stake list />

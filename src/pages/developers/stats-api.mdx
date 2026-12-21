@@ -4,6 +4,7 @@ description: "Read public XRAY/Network data for tokens, fund balances and projec
 ---
 
 import { AskAI } from "../../components/AskAI"
+import { RequestTabs } from "../../components/RequestTabs"
 import { ProjectLinks } from "../../components/ProjectLinks"
 
 # Stats API
@@ -12,8 +13,8 @@ The Stats API provides public XRAY/Network data for dashboards and reports.
 Use it to check the XRAY token supply, explore fund balances or display roadmap progress.
 
 <ProjectLinks
-  primary={{ label: "API Reference", href: "https://stats.xraynetwork.io/api/" }}
-  secondary={{ label: "OpenAPI JSON", href: "https://stats.xraynetwork.io/api/openapi.json" }}
+  primary={{ kind: "reference", href: "https://stats.xraynetwork.io/api/" }}
+  secondary={{ kind: "openapi", href: "https://stats.xraynetwork.io/api/openapi.json" }}
 />
 
 ## Ask AI
@@ -22,9 +23,46 @@ Use it to check the XRAY token supply, explore fund balances or display roadmap 
 
 ## Get started
 
-Open the [token summary](https://stats.xraynetwork.io/api/token) to inspect a response.
-For a breakdown of the allocations described in [Tokenomics](/tokenomics), read the
-[fund balances](https://stats.xraynetwork.io/api/funds).
+Find the endpoint for the data you need in the [API reference](https://stats.xraynetwork.io/api/). Check its parameters and response fields, then send a GET request to the endpoint URL.
 
-For typed requests, use the `@xray-network/xray-stats-client` package. The OpenAPI document describes
-the available endpoints, query parameters and response fields.
+For typed requests, use the `@xray-network/xray-stats-client` package.
+
+## Read the circulating supply
+
+Supply values use whole XRAY units. Use JavaScript to print the supply and check when it was updated, or curl to inspect the full token response.
+
+<RequestTabs label="Token supply request">
+
+```js wrapCode
+const response = await fetch("https://stats.xraynetwork.io/api/token")
+if (!response.ok) throw new Error(`Stats returned ${response.status}`)
+
+const { data, updated_at, stale } = await response.json()
+const { circulating, total } = data.supply
+
+console.log("Circulating XRAY", circulating.toLocaleString("en"))
+console.log("Total XRAY", total.toLocaleString("en"))
+console.log("Updated", updated_at)
+if (stale) console.warn("Showing the last cached snapshot")
+```
+
+```sh wrapCode
+curl -fsS "https://stats.xraynetwork.io/api/token"
+```
+
+</RequestTabs>
+
+## Data used in this wiki
+
+| Endpoint | What it returns |
+| --- | --- |
+| [Token](https://stats.xraynetwork.io/api/token) | Supply, asset identifiers, holders and market data |
+| [Stage 1](https://stats.xraynetwork.io/api/funds/stage1_fund) | Participation, swaps and rewards |
+| [Prices](https://stats.xraynetwork.io/api/prices) | Exchange rates for converting native assets to USD |
+| [Cardano staking](https://stats.xraynetwork.io/api/blockchains/cardano/staking) | Pool identifiers, live stake and block counts |
+| [Cardano network](https://stats.xraynetwork.io/api/blockchains/cardano/network) | Chain tip, current epoch and ADA totals |
+| [Development](https://stats.xraynetwork.io/api/git) | Repository activity over 30 and 90 days |
+
+For [staking statistics](/stats#stake), use the endpoint for the selected blockchain. Cardano reports `live_stake` in lovelace. Divide it by 1,000,000 to get ADA, then multiply by `data.ada.usd` from the prices response.
+
+These responses include the payload in `data` and its refresh time in `updated_at`. When `stale` is true, the API is serving a previous snapshot.

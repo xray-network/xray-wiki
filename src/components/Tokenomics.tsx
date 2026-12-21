@@ -1,215 +1,340 @@
+import { Children, isValidElement, type ReactNode } from "react"
+import { useSectionHash, WikiTabs } from "./WikiTabs"
+import { CardanoValue, useAdaPrice } from "./CardanoValue"
 import { Chart } from "./Chart"
+import { Dataset, Source } from "./Dataset"
 import { STATS_API, useRemote } from "./data"
-import { commas, date, decimal, percent, truncate, units } from "./format"
+import { cardanoUsd, commas, day, decimal, percent, truncate } from "./format"
 import type {
   Cached,
   FundId,
   FundTx,
-  StatsFund,
-  StatsFundSummary,
   StatsFunds,
+  StatsFundSummary,
   StatsStage1Fund,
   StatsStage1Ispo,
   StatsStage1Participant,
   StatsStage1Staking,
+  StatsStage1Summary,
 } from "./types"
-import { Copyable, Icon, RemoteState, Stats, Table, type Column, type Stat } from "./ui"
+import { Copyable, RemoteState, Stats, Table, type Column } from "./ui"
 
-/** One fund's figures from the Stats API funds (one request per page, shared by every view). */
-const xray = (value: number) => `${commas(value)} XRAY`
-
-/** The figures every fund reports: allocated, topped up later, left and distributed. */
-function fundStats(f: StatsFund): Stat[] {
-  return [
-    { label: "Funds Allocated", value: xray(f.allocated), help: "Total funds allocated" },
-    ...(f.topped_up > 0
-      ? [{ label: "Funds Topped Up", value: xray(f.topped_up), help: "Came in after the genesis split" }]
-      : []),
-    { label: "Funds Left", value: xray(f.left), help: "Total funds left after distribution" },
-    { label: "Funds Left, %", value: percent(f.left_pct), help: "Total funds left in percentage" },
-    { label: "Funds Distributed", value: xray(f.distributed), help: "Total funds distributed" },
-    {
-      label: "Funds Distributed, %",
-      value: percent(f.distributed_pct),
-      help: "Total funds distributed in percentage",
-    },
-  ]
-}
-
-/* ---- Initial minting parameters (fixed at mint) --------------------------------------------------------------- */
-
-const POLICY_ID = "86abe45be4d8fb2e8f28e8047d17d0ba5592f2a6c8c452fc88c2c143"
-const FINGERPRINT = "asset1zwa4chw9xm7xwk7g46ef94qsj28hmnd7qffhgx"
-
-const FUND_COLORS: Record<FundId, string> = {
+const xray = (value: number) => `${decimal(value, 6)} XRAY`
+const colors: Record<FundId, string> = {
   stage1_fund: "var(--wiki-series-1)",
-  stage2_fund: "var(--wiki-series-1)",
-  dev_fund: "var(--wiki-series-2)",
-  founders_fund: "var(--wiki-series-3)",
+  stage2_fund: "var(--wiki-series-2)",
+  dev_fund: "var(--wiki-series-3)",
+  founders_fund: "var(--wiki-series-4)",
 }
 
-/** The genesis split: each fund's allocation (from the Stats API) and its published share. */
-export function MintParams() {
-  const funds = useRemote<StatsFund[], Cached<StatsFunds>>(`${STATS_API}/funds`, { pick: (raw) => raw.data.funds })
-  const allocations = (funds.data ?? []).map((f) => ({
-    name: f.name,
-    share: f.share,
-    amount: commas(f.allocated),
-    color: FUND_COLORS[f.id],
-  }))
+export function FundSplit() {
   return (
-    <div className="wiki-mint rp-not-doc">
-      <div className="wiki-mint__row">
-        <div>
-          <div className="wiki-stat__label">Total Cap</div>
-          <div className="wiki-mint__cap">324,922,240 XRAY</div>
-        </div>
-        <div>
-          <div className="wiki-stat__label wiki-mint__locked">
-            <Icon name="checkCircle" /> Locked
-          </div>
-          <p className="wiki-stat__help">
-            The XRAY token is a non-inflationary cryptocurrency, meaning no new tokens will be created after the initial
-            minting
-          </p>
-        </div>
-      </div>
-      <div className="wiki-mint__row">
-        <div>
-          <div className="wiki-stat__label">Policy ID</div>
-          <Copyable copy={POLICY_ID}>
-            <code className="wiki-hash">{POLICY_ID}</code>
-          </Copyable>
-        </div>
-        <div>
-          <div className="wiki-stat__label">Fingerprint</div>
-          <Copyable copy={FINGERPRINT}>
-            <code className="wiki-hash">{FINGERPRINT}</code>
-          </Copyable>
-        </div>
-      </div>
-      <RemoteState remote={funds} rows={2}>
-        <div className="wiki-mint__row">
-          {allocations.map((a) => (
-            <div key={a.name}>
-              <div className="wiki-stat__label wiki-mint__swatch">
-                <i style={{ background: a.color }} /> {a.name} — {a.share}%
-              </div>
-              <div className="wiki-mint__amount">{a.amount} XRAY</div>
-            </div>
-          ))}
-        </div>
-        <div className="wiki-mint__breakdown">
-          <div className="wiki-stat__label">Distribution Breakdown</div>
-          <div
-            className="wiki-mint__bar"
-            role="img"
-            aria-label={allocations.map((a) => `${a.name} ${a.share}%`).join(", ")}
-          >
-            {allocations.map((a) => (
-              <span key={a.name} style={{ flexBasis: `${a.share}%`, background: a.color }} />
+    <Dataset<StatsFunds> path="/funds">
+      {({ total_supply, funds }) => (
+        <>
+          <div className="wiki-mint__bar" aria-hidden="true">
+            {funds.map((f) => (
+              <span
+                key={f.id}
+                style={{ flexBasis: percent((100 * f.total) / total_supply), background: colors[f.id] }}
+              />
             ))}
           </div>
-          <div className="wiki-mint__bar wiki-mint__bar--labels" aria-hidden="true">
-            {allocations.map((a) => (
-              <span key={a.name} style={{ flexBasis: `${a.share}%` }}>
-                {a.share}%
-              </span>
-            ))}
+          <div className="wiki-table__scroll wiki-ledger">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fund</th>
+                  <th>Share</th>
+                  <th>Total XRAY</th>
+                  <th>Paid out</th>
+                  <th>Remaining</th>
+                </tr>
+              </thead>
+              <tbody>
+                {funds.map((f) => (
+                  <tr key={f.id}>
+                    <td>
+                      <span className="wiki-mint__swatch">
+                        <i style={{ background: colors[f.id] }} />
+                        {f.name}
+                      </span>
+                    </td>
+                    <td>{percent((100 * f.total) / total_supply)}</td>
+                    <td data-label="Total XRAY">{decimal(f.total, 2)}</td>
+                    <td data-label="Paid out">{decimal(f.distributed, 2)}</td>
+                    <td data-label="Remaining">{decimal(f.left, 2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
-      </RemoteState>
-    </div>
+        </>
+      )}
+    </Dataset>
   )
 }
 
-/* ---- Dev & Marketing Fund and Stage 2: figures and a payout list ---------------------------------------------- */
+type Movement = { time: number; end?: number; tx?: string; amount: number; description: string }
+function movements(fund: StatsFundSummary, summary?: StatsStage1Summary) {
+  const entry = (tx: FundTx, incoming: boolean, label: string): Movement => ({
+    ...tx,
+    amount: incoming ? tx.amount : -tx.amount,
+    description: tx.description || label,
+  })
+  const rows = [
+    ...fund.topups.map((tx) => entry(tx, true, "Deposit")),
+    ...fund.transfers.map((tx) => entry(tx, tx.to === fund.id, "Interfund transfer")),
+    ...fund.payouts.map((tx) => entry(tx, false, "Payout")),
+  ]
+  if (summary) {
+    // Drop transfers already have their own rows. Count only the part paid to participants here.
+    const transferred = fund.transfers.reduce(
+      (sum, tx) => sum + (tx.from === fund.id && tx.from_drop ? tx.amount : 0),
+      0
+    )
+    const { drops, dropped, swaps, repeated_refunds: refunds } = summary
+    rows.push(
+      {
+        time: drops.first,
+        amount: -(dropped.xray - transferred),
+        description: "Final drop, excluding transfers to other funds",
+      },
+      {
+        time: swaps.first,
+        end: swaps.last,
+        amount: -swaps.swapped,
+        description: `XRAY v1 swaps · ${commas(swaps.transactions)} transactions`,
+      },
+      { time: refunds.first, end: refunds.last, amount: -refunds.amount, description: "Repeated swap refunds" }
+    )
+  }
+  return rows.sort((a, b) => b.time - a.time)
+}
 
-type NumberedTx = FundTx & { n: number }
+function Balances({ fund }: { fund: StatsFundSummary }) {
+  return (
+    <dl className="wiki-pairs">
+      <div>
+        <dt>Original allocation</dt>
+        <dd>{xray(fund.allocated)}</dd>
+      </div>
+      {fund.topped_up > 0 && (
+        <div>
+          <dt>Additional deposits</dt>
+          <dd>{xray(fund.topped_up)}</dd>
+        </div>
+      )}
+      <div>
+        <dt>Net transfers</dt>
+        <dd>{xray(fund.transferred)}</dd>
+      </div>
+      <div>
+        <dt>Distributed</dt>
+        <dd>
+          {xray(fund.distributed)} · {percent(fund.distributed_pct)}
+        </dd>
+      </div>
+      <div>
+        <dt>Balance</dt>
+        <dd>{xray(fund.left)}</dd>
+      </div>
+      <div>
+        <dt>Wallets</dt>
+        <dd>
+          {fund.wallets.map((address) => (
+            <Copyable key={address} copy={address}>
+              {truncate(address, 12, 8)}
+            </Copyable>
+          ))}
+        </dd>
+      </div>
+    </dl>
+  )
+}
 
-const distributionColumns: Column<NumberedTx>[] = [
-  { key: "n", title: "#", width: "56px", render: (row) => row.n },
-  { key: "amount", title: "Amount", render: (row) => <strong>{commas(row.amount)} XRAY</strong> },
-  { key: "date", title: "Date", render: (row) => date(row.time * 1000) },
-  { key: "description", title: "Description", render: (row) => row.description ?? "—" },
-  { key: "tx", title: "Tx", render: (row) => <Copyable copy={row.tx}>{truncate(row.tx)}</Copyable> },
+function Ledger({ fund, summary }: { fund: StatsFundSummary; summary?: StatsStage1Summary }) {
+  return (
+    <ul className="wiki-rows">
+      {movements(fund, summary).map((row, i) => (
+        <li key={row.tx ?? i}>
+          <span>
+            {row.description}
+            <small>
+              {row.tx ? (
+                <a
+                  className="wiki-link"
+                  href={`https://cardanoscan.io/transaction/${row.tx}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {day(row.time)} · Transaction
+                </a>
+              ) : (
+                day(row.time)
+              )}
+              {row.end && ` – ${day(row.end)}`}
+            </small>
+          </span>
+          <span>
+            {row.amount > 0 ? "+" : ""}
+            {decimal(row.amount, 6)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const funds: { id: FundId; hash: string; name: string }[] = [
+  { id: "stage1_fund", hash: "stage1", name: "Stage 1 Fund" },
+  { id: "stage2_fund", hash: "stage2", name: "Stage 2 Fund" },
+  { id: "dev_fund", hash: "dev-fund", name: "Dev & Marketing Fund" },
+  { id: "founders_fund", hash: "founders-fund", name: "Founders Fund" },
 ]
 
-function FundDistributions({ fund }: { fund: Exclude<FundId, "stage1_fund"> }) {
-  const stats = useRemote<StatsFundSummary, Cached<StatsFundSummary>>(`${STATS_API}/funds/${fund}`, {
-    pick: (raw) => raw.data,
-  })
-  const f = stats.data
-  const payouts = (f?.payouts ?? []).map((payout, i) => ({ ...payout, n: i + 1 }))
-  return (
-    <div className="wiki-view rp-not-doc">
-      <RemoteState remote={stats} rows={2}>
-        {f && (
-          <Stats
-            items={[
-              ...fundStats(f),
-              {
-                label: "Number of Distributions",
-                value: commas(f.payouts_count),
-                help: "Number of distributions made",
-              },
-            ]}
-          />
-        )}
-      </RemoteState>
-      {f && <Table columns={distributionColumns} rows={[...payouts].reverse()} rowKey={(row) => row.tx} />}
-      <p className="wiki-muted">
-        {f?.description} Every payout of the fund, newest first; they add up to Funds Distributed.
-      </p>
-    </div>
-  )
+const legacyFunds: Record<string, string> = {
+  "stage-1-rewards": "stage1",
+  "stage-2-rewards": "stage2",
+  "transfers-and-payouts": "stage1-transfers",
 }
 
-export const DevFund = () => <FundDistributions fund="dev_fund" />
-export const Stage2 = () => <FundDistributions fund="stage2_fund" />
+export function FundTabs({ children }: { children: ReactNode }) {
+  const { hash, select } = useSectionHash()
+  const current = legacyFunds[hash] ?? hash
+  const remote = useRemote<Cached<StatsFunds>>(STATS_API + "/funds")
+  const sections = Children.toArray(children).filter(isValidElement<{ id: string; children: ReactNode }>)
+  const active = Math.max(
+    0,
+    funds.findIndex((f) => current === f.hash || current === f.hash + "-transfers")
+  )
+  const summary = (id: FundId) => remote.data?.data.funds.find((f) => f.id === id)
 
-/* ---- Stage 1 -------------------------------------------------------------------------------------------------- */
+  return (
+    <WikiTabs
+      label="Funds"
+      className="wiki-segments"
+      anchors={[
+        ...funds.flatMap((f) => [f.hash, f.hash + "-transfers"]),
+        ...Object.keys(legacyFunds),
+        "participant-records",
+      ]}
+      selection={{ active, onChange: (i) => select(funds[i].hash) }}
+      labels={funds.map((f) => {
+        const status = summary(f.id)?.status
+        return (
+          <>
+            {f.name}
+            {status && (
+              <span className="wiki-fund-state" data-live={status === "live"}>
+                {status === "live" ? "Live" : "Ended"}
+              </span>
+            )}
+          </>
+        )
+      })}
+      panels={funds.map((f) => {
+        const fund = summary(f.id)
+        const stage1 = f.id === "stage1_fund"
+        const views = [
+          {
+            hash: f.hash,
+            label: "Overview",
+            panel: (
+              <>
+                {sections.find((section) => section.props.id === f.hash)?.props.children}
+                <div className="wiki-view rp-not-doc">
+                  <RemoteState remote={remote}>{fund && <Balances fund={fund} />}</RemoteState>
+                </div>
+              </>
+            ),
+          },
+          {
+            hash: f.hash + "-transfers",
+            label: "Transfers",
+            panel: (
+              <>
+                <p>
+                  Positive amounts are deposits or incoming transfers. Negative amounts are payouts or outgoing
+                  transfers. All amounts are in XRAY.
+                </p>
+                {stage1 ? (
+                  <Dataset<StatsStage1Fund> path="/funds/stage1_fund">
+                    {(data) => <Ledger fund={data} summary={data.summary} />}
+                  </Dataset>
+                ) : (
+                  <div className="wiki-view rp-not-doc">
+                    <RemoteState remote={remote}>{fund && <Ledger fund={fund} />}</RemoteState>
+                  </div>
+                )}
+              </>
+            ),
+          },
+        ]
+        if (stage1)
+          views.push({
+            hash: "participant-records",
+            label: "Participants",
+            panel: (
+              <>
+                <p>Search by stake key or drop address to compare withdrawals, final drops and total receipts.</p>
+                <ParticipantTable />
+              </>
+            ),
+          })
+        return (
+          <WikiTabs
+            label={f.name + " view"}
+            className="wiki-segments"
+            selection={{
+              active: Math.max(
+                0,
+                views.findIndex((view) => view.hash === current)
+              ),
+              onChange: (i) => select(views[i].hash),
+            }}
+            labels={views.map((view) => view.label)}
+            panels={views.map((view) => view.panel)}
+          />
+        )
+      })}
+    />
+  )
+}
 
 export function Stage1Stats() {
-  const fund = useRemote<StatsStage1Fund, Cached<StatsStage1Fund>>(`${STATS_API}/funds/stage1_fund`, {
-    pick: (raw) => raw.data,
-  })
-  const f = fund.data
-  const s = f?.summary
+  const price = useAdaPrice()
   return (
-    <div className="wiki-view rp-not-doc">
-      <RemoteState remote={fund} rows={2}>
-        {f && s && (
-          <Stats
-            items={[
-              ...fundStats(f),
-              {
-                label: "Withdrawn by Users",
-                value: `${commas(s.withdrawn.xray)} XRAY`,
-                help: "Total funds withdrawn by users",
-              },
-              { label: "Dropped", value: `${commas(s.dropped.xray)} XRAY`, help: "Total funds dropped" },
-              {
-                label: "Participants",
-                value: commas(s.participants),
-                help: "Total participants in this stage",
-              },
-              {
-                label: "Max TVL",
-                value: `${units(s.ispo.max_tvl, 6).split(".")[0]} ADA`,
-                help: "Total value locked in this stage",
-              },
-            ]}
-          />
-        )}
-      </RemoteState>
-    </div>
+    <Dataset<StatsStage1Fund> path="/funds/stage1_fund">
+      {({ summary }) => (
+        <Stats
+          items={[
+            { label: "Participants", value: commas(summary.participants) },
+            { label: "Withdrawn", value: xray(summary.withdrawn.xray) },
+            { label: "Final drop", value: xray(summary.dropped.xray) },
+            {
+              label: "Peak stake",
+              value: <CardanoValue lovelace={summary.ispo.max_tvl} price={price} />,
+              help: "Cardano · at the latest ADA price",
+            },
+            { label: "ISPO rewards", value: xray(summary.ispo.accrued) },
+            {
+              label: "Staking rewards",
+              value: xray(Math.round(summary.staking.accrued)),
+              help: "Rounded to whole XRAY",
+            },
+          ]}
+        />
+      )}
+    </Dataset>
   )
 }
 
-/** 0% Fee ISPO: the rewards distributed each epoch against the epoch's maximum. */
+/** 0% Fee ISPO: the rewards accrued each epoch against the epoch's maximum. */
 export function IspoChart() {
-  const remote = useRemote<StatsStage1Ispo>(`${STATS_API}/funds/stage1_fund/ispo`, { lazy: true })
+  const price = useAdaPrice()
+  const url = `${STATS_API}/funds/stage1_fund/ispo`
+  const remote = useRemote<StatsStage1Ispo>(url, { lazy: true })
   const history = remote.data?.epochs ?? []
   return (
     <div ref={remote.ref} className="wiki-view rp-not-doc">
@@ -218,34 +343,36 @@ export function IspoChart() {
           labels={history.map((h) => h.epoch)}
           series={[
             {
-              name: "Max Rewards",
+              name: "Maximum rewards",
               kind: "area",
               muted: true,
               color: "var(--xr-fg-muted)",
               values: history.map((h) => h.max),
             },
             {
-              name: "Epoch Rewards Distributed",
+              name: "Accrued rewards",
               kind: "bar",
               color: "var(--wiki-series-1)",
               values: history.map((h) => h.accrued),
             },
           ]}
-          xTitle="Epoch Number"
-          yTitle="XRAY Rewards"
-          summary={`XRAY rewards distributed per epoch, epochs ${history[0]?.epoch} to ${history[history.length - 1]?.epoch}, against each epoch's maximum.`}
-          tooltipTitle={(i) => `Epoch ${history[i].epoch} (for Epoch ${history[i].epoch - 2})`}
+          xTitle="Epoch"
+          yTitle="XRAY rewards"
+          summary={`XRAY rewards accrued per epoch, epochs ${history[0]?.epoch} to ${history[history.length - 1]?.epoch}, against each epoch's maximum.`}
+          tooltipTitle={(i) => `Epoch ${history[i].epoch}`}
           tooltipRows={(i) => [
-            { label: "Max Rewards", value: `${commas(history[i].max)} XRAY`, color: "var(--xr-fg-muted)" },
+            { label: "Maximum rewards", value: `${commas(history[i].max)} XRAY`, color: "var(--xr-fg-muted)" },
             {
-              label: "Epoch Rewards Distributed",
+              label: "Accrued rewards",
               value: `${commas(history[i].accrued)} XRAY`,
               color: "var(--wiki-series-1)",
             },
-            { label: "ADA per 1 XRAY", value: `${units(history[i].rate)} ADA` },
-            { label: "Active Stake Snapshot", value: `${units(history[i].snapshot)} ADA` },
+            { label: "ADA per 1 XRAY", value: `${decimal(history[i].rate / 1e6, 6)} ADA` },
+            { label: "Stake at latest price", value: cardanoUsd(history[i].snapshot, price.data?.data.ada?.usd) },
+            { label: "Cardano stake", value: `${decimal(history[i].snapshot / 1e6, 6)} ADA` },
           ]}
         />
+        <Source href={url} name="XRAY Stats API" />
       </RemoteState>
     </div>
   )
@@ -256,13 +383,14 @@ const STAKING_STEP = 2000
 
 /** XRAY Staking: rewards per snapshot (every 2,000 blocks), stacked by program. */
 export function StakingChart() {
-  const remote = useRemote<StatsStage1Staking>(`${STATS_API}/funds/stage1_fund/staking`, { lazy: true })
+  const url = `${STATS_API}/funds/stage1_fund/staking`
+  const remote = useRemote<StatsStage1Staking>(url, { lazy: true })
   const programs = remote.data?.programs ?? []
   const snapshotBlocks = programs.flatMap((p) => p.snapshots.map((h) => h.block))
   const first = Math.min(...snapshotBlocks)
   const last = Math.max(...snapshotBlocks)
   const blocks: number[] = []
-  for (let b = first; programs.length && b <= last; b += STAKING_STEP) blocks.push(b)
+  for (let b = first; snapshotBlocks.length && b <= last; b += STAKING_STEP) blocks.push(b)
   const series = programs.map((program, k) => {
     const byBlock = new Map(program.snapshots.map((h) => [h.block, h.total]))
     return {
@@ -279,14 +407,15 @@ export function StakingChart() {
           labels={blocks}
           series={series}
           stacked
-          xTitle="Block Number"
-          yTitle="XRAY Rewards"
+          xTitle="Block"
+          yTitle="XRAY rewards"
           summary={`XRAY staking rewards per snapshot from block ${first} to ${last}, stacked by program: ${series.map((s) => s.name).join(", ")}.`}
           tooltipTitle={(i) => `Block ${blocks[i]} Snapshot`}
           tooltipRows={(i) =>
             series.map((s) => ({ label: `${s.name} Rewards`, value: `${decimal(s.values[i])} XRAY`, color: s.color }))
           }
         />
+        <Source href={url} name="XRAY Stats API" />
       </RemoteState>
     </div>
   )
@@ -328,10 +457,10 @@ const participantColumns: Column<StatsStage1Participant>[] = [
 
 /**
  * Every Stage 1 account: what it withdrew, what was dropped to it, and what it received in all. The whole list
- * (about 26,000 accounts) loads once the table is on screen; it is searched, sorted and paged here.
+ * (about 26,000 accounts) loads once the table opens and it is searched, sorted and paged here.
  */
-export function Participants() {
-  const remote = useRemote<StatsStage1Participant[]>(`${STATS_API}/funds/stage1_fund/participants`, { lazy: true })
+function ParticipantTable() {
+  const remote = useRemote<StatsStage1Participant[]>(`${STATS_API}/funds/stage1_fund/participants`)
   return (
     <div ref={remote.ref} className="wiki-view rp-not-doc">
       <RemoteState remote={remote} rows={8}>

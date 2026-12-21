@@ -9,11 +9,11 @@ import { ProjectLinks } from "../../components/ProjectLinks"
 # XRAY/Libs SDK
 
 XRAY/Libs provides a JavaScript and TypeScript SDK for building blockchain applications.
-It includes Cardano protocol libraries and the bridge that connects mini apps to XRAY/App.
+A wallet can use the Cardano libraries to build transactions. A [mini app](/mini-apps/) can use the bridge to request account data or ask XRAY/App to approve a transaction.
 
 <ProjectLinks
-  primary={{ label: "Read Documentation", href: "https://wiki.xraynetwork.io/xray-libs/" }}
-  secondary={{ label: "GitHub", href: "https://github.com/xray-network/xray-libs" }}
+  primary={{ kind: "docs", href: "https://wiki.xraynetwork.io/xray-libs/" }}
+  secondary={{ kind: "github", href: "https://github.com/xray-network/xray-libs" }}
 />
 
 ## Ask AI
@@ -29,4 +29,21 @@ It includes Cardano protocol libraries and the bridge that connects mini apps to
 ## Get started
 
 For a standalone application, start with the `@xray-network/xray-js` package. For a mini app,
-use the [React template](/developers/mini-app-template-react) to see the bridge in a working project.
+use [Mini App Template React](/developers/mini-app-template-react) to see the bridge in a working project.
+
+## Read the latest Cardano block
+
+Install the SDK with `npm install @xray-network/xray-js`. Save this JavaScript as `tip.mjs` and run `node tip.mjs` with Node.js 22 or newer. The Cardano client reads the preview network through its default provider.
+
+```js title="JavaScript" wrapCode
+import { createCardano } from "@xray-network/xray-js/cardano"
+
+const cardano = createCardano({ network: "preview" })
+const tip = await cardano.chain.getTip()
+
+console.log("Latest block", tip.blockNo)
+console.log("Epoch", tip.epochNo)
+console.log("Block hash", tip.hash)
+```
+
+Change `"preview"` to `"mainnet"` to query Cardano mainnet. To call an API over HTTP, follow the [XRAY/Graph Data API guide](/developers/xray-graph-api#try-a-free-request).

@@ -6,6 +6,13 @@
 export type Cached<T> = { updated_at: string; stale: boolean; data: T }
 
 export type StatsToken = {
+  market: {
+    price_usd: number | null
+    price_ada: number | null
+    price_change_24h: number | null
+    market_cap_usd: number | null
+    fully_diluted_usd: number | null
+  } | null
   policy_id: string
   fingerprint: string
   decimals: number
@@ -47,10 +54,10 @@ export type StatsFund = {
   /** Oldest first; the genesis split first. */
   topups: FundTx[]
   /** XRAY moved to and from other funds, oldest first. */
-  transfers: (FundTx & { from: FundId; to: FundId })[]
+  transfers: (FundTx & { from: FundId; to: FundId; from_drop?: boolean })[]
 }
 
-export type StatsFunds = { total_supply: number; funds: StatsFund[] }
+export type StatsFunds = { total_supply: number; funds: StatsFundSummary[] }
 
 export type StatsPools = {
   nodes_count: number
@@ -70,24 +77,23 @@ export type StatsPools = {
   }[]
 }
 
-type CurrencyRates = { usd: number; eur: number; gbp: number; jpy: number; cny: number; usd_24h_change: number | null }
-
-export type StatsPrice = {
-  bitcoin: CurrencyRates
-  cardano: CurrencyRates
-  ethereum: CurrencyRates
-  "ray-network": CurrencyRates
-  xray_ada: number
+export type StatsPrice = { ada: { usd: number | null } }
+export type PoolEpoch = { epoch_no: number; delegator_count: number; block_count: number }
+export type Cardano = {
+  tip: { epoch_no: number; block_no: number }
+  epoch: { tx_count: number; block_count: number; active_stake: string }
+  totals: { circulation: string; reserves: string; treasury: string }
 }
 
-export type CounterStats = {
-  total: number
-  counters: { name: string; network: string; value: number }[]
+type Traffic = { request_count: string; ingress_bytes: string; egress_bytes: string }
+export type GraphLifetime = Traffic & {
+  service_count: string
+  endpoint_count: string
+  access_token_count: string
+  user_spent_microusd: string
+  usage: (Traffic & { access_type: string })[]
 }
-
-export type HealthStats = { host: string; service: string; network: string; healthy: boolean }[]
-
-export type StatsFunding = { id: number; date: string; description: string; amount: string; link: string }
+export type GraphWindow = { from: string; to: string; usage: (Traffic & { bucket: string })[] }
 
 /** GET /funds/{fund} (Stage 2, Dev & Marketing Fund, Founders Fund): the fund and every payout, oldest first. */
 export type StatsFundSummary = StatsFund & { payouts: FundTx[] }
@@ -101,6 +107,7 @@ export type StatsStage1Summary = {
   dropped: Amounts
   received: Amounts
   /** XRAY v1 swapped 1:1 for XRAY from the swap reserve. */
+  drops: { first: number; participants: number }
   swaps: { swapped: number; transactions: number; accounts: number; first: number; last: number }
   /** XRAY refunded more than once by the swap reserve (sent to the swap address by mistake). */
   repeated_refunds: { amount: number; accounts: number; first: number; last: number }
@@ -137,30 +144,22 @@ export type StatsStage1Participant = {
   withdrawals: [string, number, number, number][]
 }
 
-export type StatsGithub = {
-  author: string
-  author_avatar: string
-  author_url: string
-  branch_name: string
-  branch_url: string
-  date: string
-  message: string
-  repo_name: string
-  repo_private: boolean
-  sha: string
-  url: string
+export type Commit = { repo: string; sha: string; date: number; message: string; url: string }
+export type Development = {
+  commits_count: number
+  commits_30d: number
+  repos_count: number
+  last_commit: Commit | null
+  repos: { name: string; private: boolean; commits: number; url: string }[]
 }
 
-export type LatestUpdate = { date: string; items: string[] }
-
-export type RoadmapYear = {
-  year: string
-  title: string
-  data: {
-    status: "in_progress" | "completed"
-    title: string
-    description?: string
-    areas?: string[]
-    items?: { status: "in_progress" | "awaiting" | "completed"; type: string; description: string }[]
-  }[]
+export type Era = {
+  id: string
+  name: string
+  theme: string
+  summary: string
+  from: string | null
+  to: string | null
+  status: "done" | "now" | "next"
+  items: { id: string; title: string; area: string; status: "done" | "in_progress" | "planned" }[]
 }

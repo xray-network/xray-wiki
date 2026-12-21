@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 import { Link } from "@rspress/core/theme"
 import { Arrow } from "./ui"
+import { projectLabels } from "./ProjectLinks"
 
 /**
  * The home page's sections under the hero: one per menu category, each a heading over a ruled grid of cards. A section
@@ -28,7 +29,6 @@ type Card = Target & {
 type Item = Target & { name: string; text: string }
 type Section = {
   id: string
-  eyebrow: string
   title: string
   lead: string
   more: Target & { label: string }
@@ -42,9 +42,8 @@ const isOutside = (href: string) => href.startsWith("https://")
 const SECTIONS: Section[] = [
   {
     id: "general",
-    eyebrow: "General",
     title: "XRAY/Network",
-    lead: "What we build and why, the XRAY token, where it is going, and how it is doing.",
+    lead: "Explore the project, trace token distribution and follow development.",
     more: { label: "About XRAY/Network", href: "/about" },
     featured: true,
     cards: [
@@ -52,22 +51,21 @@ const SECTIONS: Section[] = [
         title: "About",
         tag: "Start",
         href: "/about",
-        text: "XRAY/Network brings together a multichain app, mini apps, an API marketplace and developer libraries.",
+        text: "Learn how XRAY/App, mini apps, the API marketplace and developer libraries fit together.",
       },
-      { title: "Tokenomics", tag: "Supply", href: "/tokenomics", text: "The supply in depth: allocation, release and use." },
-      { title: "Roadmap", tag: "Plans", href: "/roadmap", text: "Milestones, done and in progress." },
-      { title: "Stats", tag: "Live data", href: "/stats", text: "The figures behind the network, as they change." },
+      { title: "Tokenomics", tag: "Supply", href: "/tokenomics", text: "Fund allocations, transfers and participant records." },
+      { title: "Roadmap", tag: "Plans", href: "/roadmap", text: "Explore milestones by era and development status." },
+      { title: "Stats", tag: "Live data", href: "/stats", text: "Token supply, API traffic and staking by blockchain." },
       {
         title: "Socials",
         tag: "Community",
         href: "/social-media",
-        text: "Where to find us: X, Telegram, Discord, Medium, YouTube and GitHub.",
+        text: "Official accounts and community channels.",
       },
     ],
   },
   {
     id: "products",
-    eyebrow: "Use XRAY",
     title: "Products",
     lead: "Accounts, signing, digital identity and the XRAY token.",
     more: { label: "All products", href: "/products/" },
@@ -83,19 +81,19 @@ const SECTIONS: Section[] = [
         title: "XRAY/App",
         tag: "App",
         href: "/products/xray-app",
-        text: "Manage accounts across blockchains. Each account has its own balances, transaction history and mini apps.",
+        text: "View balances, transactions and mini apps for each account.",
       },
       {
         title: "XRAY/Vault",
         tag: "Signing",
         href: "/products/xray-vault",
-        text: "Remote transaction signing for connected wallets and apps. In development.",
+        text: "Remote transaction signing for connected wallets and apps.",
       },
       {
         title: "XRAY/ID",
         tag: "Identity",
         href: "/products/xray-id",
-        text: "An NFT name for receiving payments and sharing a personal page. In development.",
+        text: "An NFT name for receiving payments and sharing a personal page.",
       },
       {
         title: "XRAY/Token",
@@ -107,7 +105,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "mini-apps",
-    eyebrow: "XRAY/App",
     title: "Mini Apps",
     lead: "Add wallets, explorers and other tools to individual accounts in XRAY/App.",
     more: { label: "All mini apps", href: "/mini-apps/list" },
@@ -130,21 +127,20 @@ const SECTIONS: Section[] = [
         title: "XRAY/Graph",
         tag: "API Marketplace",
         href: "/xray-graph",
-        text: "Browse the API marketplace and compare providers. Cardano data APIs are available today.",
+        text: "Compare API providers, check endpoint pricing and track usage.",
       },
       {
         title: "XRAY/Stake",
         tag: "Staking",
         href: "/xray-stake",
-        text: "Delegate to a stake pool and track rewards.",
+        text: "Compare pool stake in USD and track delegation rewards by blockchain.",
       },
     ],
   },
   {
     id: "blockchains",
-    eyebrow: "Blockchains",
-    title: "Every chain in XRAY/App",
-    lead: "The blockchains XRAY/App supports. XRAY/Network itself runs on Cardano today.",
+    title: "Blockchain support",
+    lead: "Explore native assets, accounts and mini apps by network.",
     more: { label: "All blockchains", href: "/blockchains/" },
     featured: true,
     cards: [
@@ -152,19 +148,19 @@ const SECTIONS: Section[] = [
         title: "Blockchains",
         tag: "Overview",
         href: "/blockchains/",
-        text: "Every chain XRAY/App supports, and where XRAY/Network itself runs: Cardano today.",
+        text: "Compare network support and mini app activity.",
       },
       {
         title: "Cardano",
         tag: "Home of XRAY",
         meta: "ADA",
         href: "/blockchains/cardano",
-        text: "Cardano hosts the XRAY token and stake pools. Find Cardano data APIs on XRAY/Graph.",
+        text: "XRAY token, stake pools and network activity on Cardano.",
         wide: true,
       },
-      { title: "Midnight", tag: "Partner chain", meta: "NIGHT", href: "/blockchains/midnight", text: "Data protection on chain, a partner chain of Cardano." },
-      { title: "Bitcoin", tag: "Layer 1", meta: "BTC", href: "/blockchains/bitcoin", text: "The first blockchain, and the largest by value." },
-      { title: "Ethereum", tag: "Layer 1", meta: "ETH", href: "/blockchains/ethereum", text: "Smart contracts and the widest DeFi ecosystem." },
+      { title: "Midnight", tag: "Partner chain", meta: "NIGHT", href: "/blockchains/midnight", text: "Selective disclosure on a Cardano partner chain." },
+      { title: "Bitcoin", tag: "Layer 1", meta: "BTC", href: "/blockchains/bitcoin", text: "Bitcoin payments and transaction history." },
+      { title: "Ethereum", tag: "Layer 1", meta: "ETH", href: "/blockchains/ethereum", text: "Smart contracts and decentralized applications." },
       { title: "Base", tag: "Layer 2", meta: "ETH", href: "/blockchains/base", text: "An Ethereum layer 2 network for low-cost apps." },
       { title: "Solana", tag: "Layer 1", meta: "SOL", href: "/blockchains/solana", text: "A fast, low-fee chain for apps and payments." },
       { title: "TON", tag: "Layer 1", meta: "TON", href: "/blockchains/ton", text: "The Open Network, built around Telegram." },
@@ -172,7 +168,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "developers",
-    eyebrow: "Developers",
     title: "Build on XRAY",
     lead: "Build with XRAY libraries, the SDK, APIs and tools for coding agents.",
     more: { label: "Get started", href: "/developers/" },
@@ -191,10 +186,10 @@ const SECTIONS: Section[] = [
         text: "XRAY/JS and the protocol libraries for TypeScript.",
       },
       {
-        title: "XRAY/Graph Marketplace API",
+        title: "XRAY/Graph Data API",
         tag: "API",
         href: "/developers/xray-graph-api",
-        text: "Search the marketplace, inspect endpoints and check service usage from your app.",
+        text: "Find an API, try a free request and pay for usage with a Graph balance.",
       },
       {
         title: "XRAY/Design",
@@ -275,10 +270,7 @@ export function HomeSections() {
         return (
           <section key={section.id} id={section.id} className="spectre-browse wiki-home-cat" aria-labelledby={`${section.id}-title`}>
             <div className="spectre-section-heading">
-              <div>
-                <span className="spectre-eyebrow">{section.eyebrow}</span>
-                <h2 id={`${section.id}-title`}>{section.title}</h2>
-              </div>
+              <h2 id={`${section.id}-title`}>{section.title}</h2>
               <To className="spectre-text-link" href={section.more.href} wiki={section.more.wiki}>
                 {section.more.label} <Arrow />
               </To>
@@ -293,10 +285,7 @@ export function HomeSections() {
                   const style = { "--col-span": col, "--row-span": row, "--mid-span": mid } as CSSProperties
                   const top = (
                     <div className="wiki-card__top">
-                      <span className="wiki-card__meta">
-                        {featured && <span className="wiki-card__dot" aria-hidden="true" />}
-                        {card.meta ?? card.href}
-                      </span>
+                      <span className="wiki-card__meta">{card.meta ?? card.href}</span>
                       <span className="wiki-card__tag">{card.tag}</span>
                     </div>
                   )
@@ -319,7 +308,7 @@ export function HomeSections() {
                       <h3>{card.title}</h3>
                       {card.text && <p>{card.text}</p>}
                       <span className="wiki-card__more">
-                        {card.wiki ? "Open the wiki" : "Read more"} <span aria-hidden="true">
+                        {card.wiki ? projectLabels.docs : "Read more"} <span aria-hidden="true">
                           <Arrow out={card.wiki} />
                         </span>
                       </span>

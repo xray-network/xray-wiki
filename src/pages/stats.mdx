@@ -1,5 +1,78 @@
 ---
 title: "Stats"
+outline: false
+description: "XRAY supply, mini app sessions, Graph traffic, stake pools by blockchain, development activity and network data."
 ---
 
+import { StatsTabs } from "../components/WikiTabs"
+import { TokenFigures, GraphFigures, GraphHistory, BlockchainStats } from "../components/StatsNetwork"
+import { FundSplit } from "../components/Tokenomics"
+import { AppFigures } from "../components/MiniApps"
+import { Development } from "../components/Updates"
+
 # Stats
+
+Dollar amounts are in USD and times are in UTC. Hover over a chart or focus it and use the arrow keys to inspect individual values.
+
+<StatsTabs>
+<section id="token" aria-label="XRAY token">
+
+The [XRAY token](/products/xray-token) has a fixed supply of **324,922,240 XRAY**. Circulating supply counts tokens outside the fund wallets. Market capitalization uses that circulating amount, while fully diluted value uses the full supply.
+
+<TokenFigures />
+
+### Fund balances
+
+Each share reflects transfers between funds. [Tokenomics](/tokenomics#funds) includes the original allocations and payout records.
+
+<FundSplit />
+
+</section>
+
+<section id="mini-apps" aria-label="Mini apps">
+
+The [registry](/mini-apps/list) counts sessions separately for each published mini app. An account that uses two apps contributes to both of their active account counts.
+
+<AppFigures />
+
+</section>
+
+<section id="graph" aria-label="XRAY/Graph">
+
+[XRAY/Graph](/xray-graph) tracks API requests and the data sent in both directions. Totals cover all services since launch.
+
+<GraphFigures />
+
+### Daily requests
+
+Each bar shows one UTC day of traffic. The last bar counts requests since midnight UTC.
+
+<GraphHistory />
+
+</section>
+
+<section id="stake" aria-label="XRAY/Stake">
+
+Choose a blockchain to see the USD value of stake delegated to XRAY/Network pools, participating wallets and blocks produced. Select a dollar amount for its native value and exchange rate. [XRAY/Stake](/xray-stake#pools) lists individual pools.
+
+<BlockchainStats stake />
+
+</section>
+
+<section id="development" aria-label="Development">
+
+These totals include public and private repositories. Recent commits link to the source when the repository is public.
+
+<Development recent />
+
+</section>
+
+<section id="blockchains" aria-label="Blockchains">
+
+These figures cover each blockchain as a whole. Active stake reflects the current epoch’s snapshot across all pools. Asset values use the latest USD price. [Compare blockchain support](/blockchains/) in XRAY/App.
+
+<BlockchainStats />
+
+</section>
+
+</StatsTabs>

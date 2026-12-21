@@ -1,4 +1,15 @@
-type Action = { label: string; href: string }
+export const projectLabels = {
+  docs: "Read Full Documentation",
+  miniApp: "Open Mini App",
+  website: "Open Website",
+  github: "View on GitHub",
+  preview: "Live Preview",
+  catalog: "Browse API Catalog",
+  reference: "API Reference",
+  openapi: "OpenAPI JSON",
+} as const
+
+type Action = { kind: keyof typeof projectLabels; href: string }
 
 /** A different wiki has its own router. Load it in this tab and open external resources in a new tab. */
 function ProjectLink({ action, primary }: { action: Action; primary?: boolean }) {
@@ -10,7 +21,7 @@ function ProjectLink({ action, primary }: { action: Action; primary?: boolean })
       target={wiki ? "_self" : "_blank"}
       rel={wiki ? undefined : "noopener noreferrer"}
     >
-      {action.label}
+      {projectLabels[action.kind]}
     </a>
   )
 }

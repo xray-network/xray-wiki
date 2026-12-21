@@ -3,6 +3,7 @@ title: "XRAY/Graph"
 description: "XRAY/Graph is an API marketplace where providers offer services and developers find APIs for their applications."
 ---
 
+import { GraphFigures, GraphHistory } from "../components/StatsNetwork"
 import { ProjectLinks } from "../components/ProjectLinks"
 
 # XRAY/Graph
@@ -11,22 +12,28 @@ XRAY/Graph is an **API marketplace**. Providers list their APIs and set prices. 
 services, access them through a shared gateway and track usage in the [mini app](/mini-apps/).
 
 <ProjectLinks
-  primary={{ label: "Read Documentation", href: "https://wiki.xraynetwork.io/mini-apps/xray-graph/" }}
-  secondary={{ label: "Open Mini App", href: "https://xray.app/xray/graph" }}
+  primary={{ kind: "docs", href: "https://wiki.xraynetwork.io/mini-apps/xray-graph/" }}
+  secondary={{ kind: "miniApp", href: "https://xray.app/xray/graph" }}
 />
-
-## Available today
-
-The marketplace currently offers [Cardano](/blockchains/cardano) data APIs. For example, you can use
-Koios to query transaction data or NFTCDN to retrieve NFT images.
 
 ## Get started
 
 1. Open XRAY/Graph in [XRAY/App](/products/xray-app) and choose **Explore**.
-2. Search by service name or filter by type.
+2. Search the [API catalog](https://graph.xray.app/explore) by service name or filter by type.
 3. Select a service to review its endpoints, pricing and usage statistics.
+
+## API usage
+
+The totals combine all services since launch. Free requests use a free route without an access token. Data volume includes both requests and responses.
+
+<GraphFigures />
+
+### Requests per day
+
+Each bar shows requests for one UTC day. The last bar counts requests since midnight UTC.
+
+<GraphHistory />
 
 ## For developers
 
-Use the [XRAY/Graph Marketplace API](/developers/xray-graph-api) to search the catalog from your application.
-[Network statistics](https://xraynetwork.io/stats#graph) show request counts and traffic across services.
+The [XRAY/Graph Data API](/developers/xray-graph-api) guide shows how to choose an endpoint, send a free request and use an access token for paid requests.

@@ -74,7 +74,7 @@ const sidebar = [
           { text: "XRAY/Libs SDK", link: "/developers/xray-libs" },
           { text: "XRAY/Design", link: "/developers/xray-design" },
           { text: "XRAY/Spectre", link: "/developers/xray-spectre" },
-          { text: "Mini App React Template", link: "/developers/mini-app-template-react" },
+          { text: "Mini App Template React", link: "/developers/mini-app-template-react" },
           { text: "Publish Mini App", link: "/developers/publish-mini-app" },
         ],
       },
@@ -83,7 +83,7 @@ const sidebar = [
         collapsible: true,
         collapsed: true,
         items: [
-          { text: "XRAY/Graph Marketplace API", link: "/developers/xray-graph-api" },
+          { text: "XRAY/Graph Data API", link: "/developers/xray-graph-api" },
           { text: "Mini App Registry API", link: "/developers/mini-app-registry-api" },
           { text: "Stats API", link: "/developers/stats-api" },
         ],
@@ -110,7 +110,7 @@ const sidebar = [
 
 // The GitHub mark (24px grid), drawn at 18px in the text color.
 const githubIcon =
-  '<svg role="img" aria-label="GitHub" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.94 0-1.3.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.7.82.57A12 12 0 0 0 12 .3"/></svg>'
+  '<svg role="img" aria-label="View on GitHub" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.94 0-1.3.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.7.82.57A12 12 0 0 0 12 .3"/></svg>'
 
 export default defineConfig({
   root: "src/pages",

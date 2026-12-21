@@ -41,7 +41,7 @@ export function RemoteState({ remote, rows = 3, children }: { remote: Remote<unk
   if (remote.error)
     return (
       <div className="wiki-notice" role="status">
-        <span>The data is unavailable right now.</span>
+        <span>Couldn’t load the data.</span>
         <button type="button" className="wiki-link-button" onClick={remote.retry}>
           Try again
         </button>

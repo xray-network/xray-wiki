@@ -46,7 +46,17 @@ function niceTicks(max: number, count = 5) {
  * the pointer (or the arrow keys, once focused). Marks draw in the theme's own variables, so a theme switch
  * repaints them without a re-render.
  */
-export function Chart({ labels, series, stacked, xTitle, yTitle, summary, tooltipTitle, tooltipRows, height = 300 }: ChartProps) {
+export function Chart({
+  labels,
+  series,
+  stacked,
+  xTitle,
+  yTitle,
+  summary,
+  tooltipTitle,
+  tooltipRows,
+  height = 300,
+}: ChartProps) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   const [active, setActive] = useState<number | null>(null)
@@ -133,6 +143,7 @@ export function Chart({ labels, series, stacked, xTitle, yTitle, summary, toolti
             role="img"
             aria-label={summary}
             tabIndex={0}
+            onPointerDown={onPointer}
             onPointerMove={onPointer}
             onPointerLeave={() => setActive(null)}
             onBlur={() => setActive(null)}
@@ -156,7 +167,11 @@ export function Chart({ labels, series, stacked, xTitle, yTitle, summary, toolti
             <text className="wiki-chart__title" x={M.left + plotW / 2} y={height - 4} textAnchor="middle">
               {xTitle}
             </text>
-            <text className="wiki-chart__title" transform={`translate(12 ${M.top + plotH / 2}) rotate(-90)`} textAnchor="middle">
+            <text
+              className="wiki-chart__title"
+              transform={`translate(12 ${M.top + plotH / 2}) rotate(-90)`}
+              textAnchor="middle"
+            >
               {yTitle}
             </text>
 
@@ -192,14 +207,20 @@ export function Chart({ labels, series, stacked, xTitle, yTitle, summary, toolti
             )}
 
             <line className="wiki-chart__axis" x1={M.left} x2={M.left + plotW} y1={y(0)} y2={y(0)} />
-            {active !== null && <line className="wiki-chart__crosshair" x1={x(active)} x2={x(active)} y1={M.top} y2={M.top + plotH} />}
+            {active !== null && (
+              <line className="wiki-chart__crosshair" x1={x(active)} x2={x(active)} y1={M.top} y2={M.top + plotH} />
+            )}
           </svg>
         )}
         {active !== null && (
           <div
             className="wiki-chart__tooltip"
             role="status"
-            style={{ left: tooltipLeft, top: M.top, transform: flip ? "translateX(calc(-100% - 12px))" : "translateX(12px)" }}
+            style={{
+              left: Math.max(0, Math.min(width - 270, flip ? tooltipLeft - 282 : tooltipLeft + 12)),
+              top: M.top,
+              width: Math.min(width, 270),
+            }}
           >
             <strong>{tooltipTitle(active)}</strong>
             {tooltipRows(active).map((row) => (

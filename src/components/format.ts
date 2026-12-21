@@ -30,8 +30,13 @@ export const units = (quantity: Quantity, decimals = 6): string => {
   return `${commas(integer)}.${fraction}`
 }
 
-/** Lovelace → ADA, compact: 12345678901234 → "12.35M". */
-export const adaCompact = (lovelace: Quantity): string => compact(Number(lovelace ?? 0) / 1_000_000)
+/** Convert lovelace to USD only when the price feed has a usable quote. */
+export function cardanoUsd(lovelace: string | number, rate?: number | null): string {
+  const ada = Number(lovelace) / 1_000_000
+  if (rate == null || !Number.isFinite(rate) || rate <= 0 || !Number.isFinite(ada)) return "—"
+  const dollars = ada * rate
+  return dollars > 0 && dollars < 0.01 ? "<$0.01" : `$${compact(dollars)}`
+}
 
 /** A long hash or address, shortened in the middle: "stake1…shfd2nk". */
 export const truncate = (value: string, start = 6, end = 6): string =>
@@ -55,3 +60,23 @@ export const dateTime = (value: number | string | Date): string => {
 
 /** A percentage with two decimals: 56.5612 → "56.56%". */
 export const percent = (value: Quantity): string => `${Number(value ?? 0).toFixed(2)}%`
+
+export const day = (value: string | number) =>
+  new Date(typeof value === "number" ? value * 1000 : value).toLocaleDateString("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  })
+
+export const usd = (value?: number | null, digits = 0) => (value == null ? "—" : `$${decimal(value, digits)}`)
+
+export function bytes(value: number) {
+  const scale = ["B", "KB", "MB", "GB", "TB", "PB"]
+  let i = 0
+  while (value >= 1000 && i < scale.length - 1) {
+    value /= 1000
+    i++
+  }
+  return `${decimal(value, 2)} ${scale[i]}`
+}

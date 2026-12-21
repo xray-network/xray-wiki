@@ -1,5 +1,67 @@
 ---
 title: "Tokenomics"
+outline: false
+description: "XRAY fund allocations, transfers and payouts, including Stage 1 reward history and participant records."
 ---
 
+import { FundSplit, FundTabs, Stage1Stats, IspoChart, StakingChart } from "../components/Tokenomics"
+
 # Tokenomics
+
+XRAY/Network minted **324,922,240 XRAY** on Cardano in a single transaction. Four funds account for that supply. The [token page](/products/xray-token) lists the policy ID, mint transaction and current circulating supply.
+
+## Funds
+
+Each fund’s total includes deposits and transfers between funds. Its share is that total divided by the fixed supply. Payouts reduce the remaining balance.
+
+<div className="wiki-fund-split">
+  <FundSplit />
+</div>
+
+<FundTabs>
+<section id="stage1">
+
+Stage 1 funded the initial stake pool offering (ISPO) and XRAY staking rewards from September 2021 to November 2022.
+
+Participants could withdraw rewards in XRAY v1 and exchange them one for one for XRAY. A final drop settled the remaining rewards. The participant figures below describe rewards earned and received, while the fund records also account for transfers between wallets.
+
+<Stage1Stats />
+
+### Initial stake pool offering
+
+During the 0% fee ISPO, participants earned XRAY by delegating ADA to XRAY/Network pools on [Cardano](/blockchains/cardano). The peak stake and epoch snapshots use the latest ADA price for their USD equivalents. Actual rewards are recorded in XRAY.
+
+The bars show rewards accrued each epoch. The shaded area shows the original reward schedule, which extended beyond the final epoch in which participants earned XRAY.
+
+<IspoChart />
+
+### XRAY staking
+
+The staking programs recorded rewards every 2,000 blocks. Each band shows one program’s contribution to the total at that snapshot.
+
+<StakingChart />
+
+### Swap reserve and refunds
+
+After the exchange period, the reserve for 9,119,334 unexchanged XRAY v1 moved to the development and marketing fund. The Stage 1 records also account for repeated swap refunds and the [October 2022 withdrawal incident](https://wiki.xraynetwork.io/incidents/2022-10-stage1-withdrawal-hack/).
+
+</section>
+
+<section id="stage2">
+
+Stage 2 directs community rewards to the XRAY/ADA liquidity pool on WingRiders. [XRAY holders](/products/xray-token#utility) can vote on reward allocations.
+
+</section>
+
+<section id="dev-fund">
+
+The development and marketing fund pays for maintenance, infrastructure, protocol upgrades and new projects. Its allocation moved to a dedicated fund wallet in June 2024.
+
+</section>
+
+<section id="founders-fund">
+
+The founders received their full allocation in a single payout in June 2024.
+
+</section>
+</FundTabs>

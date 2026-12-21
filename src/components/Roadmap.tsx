@@ -1,51 +1,51 @@
-import { PROJECTS_MAP, useRemote } from "./data"
-import type { RoadmapYear } from "./types"
+import { STATS_API, useRemote } from "./data"
+import { Source } from "./Dataset"
+import type { Era } from "./types"
 import { Icon, RemoteState } from "./ui"
 
-const STATUS = { completed: "Completed:", in_progress: "In Progress:", awaiting: "Awaiting:" } as const
+const phases = { done: "Past", now: "Current", next: "Upcoming" }
+const status = { done: "Complete", in_progress: "In progress", planned: "Planned" }
+const month = (value: string) =>
+  new Date(value + "-01").toLocaleString("en", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  })
 
-/** The roadmap by year: each milestone on a timeline, done or in progress, with its areas and steps. */
+function span({ from, to }: Era) {
+  if (!from) return null
+  return to ? `${month(from)} – ${month(to)}` : `From ${month(from)}`
+}
+
 export default function Roadmap() {
-  const remote = useRemote<RoadmapYear[]>(`${PROJECTS_MAP}/roadmap.json`)
+  const url = STATS_API + "/roadmap"
+  const remote = useRemote<{ eras: Era[] }>(url)
   return (
     <div className="wiki-view rp-not-doc">
       <RemoteState remote={remote} rows={8}>
-        {(remote.data ?? []).map((year) => (
-          <section key={year.year} className="wiki-roadmap">
-            <h3 className="wiki-roadmap__year">
-              {year.year} — {year.title}
-            </h3>
-            <ol className="wiki-timeline">
-              {year.data.map((milestone, i) => (
-                <li key={i} className="wiki-timeline__item" data-status={milestone.status}>
-                  <span className="wiki-timeline__dot" aria-label={milestone.status === "completed" ? "Completed" : "In progress"}>
-                    <Icon name={milestone.status === "completed" ? "checkCircle" : "clock"} />
-                  </span>
-                  <strong className="wiki-timeline__title">{milestone.title}</strong>
-                  {milestone.areas && milestone.areas.length > 0 && (
-                    <div className="wiki-timeline__areas">
-                      {milestone.areas.map((area) => (
-                        <span key={area} className="wiki-tag wiki-tag--neutral">
-                          {area}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {milestone.description && <p className="wiki-timeline__text">{milestone.description}</p>}
-                  {milestone.items && milestone.items.length > 0 && (
-                    <ol className="wiki-timeline__steps">
-                      {milestone.items.map((item, k) => (
-                        <li key={k}>
-                          <small>{STATUS[item.status] ?? STATUS.awaiting}</small> {item.description}
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
+        <ol className="wiki-timeline">
+          {remote.data?.eras.map((era) => (
+            <li className="wiki-timeline__item" data-status={era.status} key={era.id}>
+              <span className="wiki-timeline__dot">
+                <Icon name={era.status === "done" ? "checkCircle" : "clock"} />
+              </span>
+              <h3 className="wiki-timeline__title">
+                {era.name} · {era.theme}
+              </h3>
+              <div className="wiki-muted">{[phases[era.status], span(era)].filter(Boolean).join(" · ")}</div>
+              <p className="wiki-timeline__text">{era.summary}</p>
+              <ul className="wiki-timeline__steps">
+                {era.items.map((item) => (
+                  <li key={item.id}>
+                    <span>{item.title}</span>
+                    <small data-status={item.status}>{status[item.status]}</small>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+        <Source name="Roadmap data" href={url} />
       </RemoteState>
     </div>
   )

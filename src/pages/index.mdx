@@ -1,6 +1,6 @@
 ---
 title: "Home"
-description: "The directory for XRAY projects, developer tools, standards, and mini apps."
+description: "Explore XRAY/Network’s products, blockchain integrations and developer tools. Track token distribution and network activity."
 pageType: doc-wide
 outline: false
 footer: false
@@ -8,6 +8,7 @@ footer: false
 
 import { HeroArtwork } from "@rspress/core/theme"
 import { AskAI } from "../components/AskAI"
+import { HomeFacts } from "../components/StatsNetwork"
 import { HomeSections } from "../components/Home"
 
 <div className="spectre-home rp-not-doc">
@@ -15,12 +16,10 @@ import { HomeSections } from "../components/Home"
     <HeroArtwork />
     <div className="spectre-hero-grid">
       <div className="spectre-hero-copy">
-        <span className="spectre-eyebrow">XRAY/Network knowledge base</span>
         <h1 id="wiki-title">XRAY/Network Wiki</h1>
-        <p className="spectre-lead">The directory for XRAY projects, developer tools, standards, and mini apps.</p>
-        {/* On one line with its tags: text on lines of its own would become a second <p> inside this one. */}
-        <p className="wiki-hero-note">Explore XRAY/Network products, supported blockchains, token distribution and developer resources.</p>
+        <p className="spectre-lead">Explore XRAY/Network’s products, blockchain integrations and developer tools. Track token distribution and network activity.</p>
       </div>
+      <HomeFacts />
       <AskAI topic="home" />
     </div>
   </section>

@@ -1,160 +1,397 @@
-import { Tab, Tabs } from "@rspress/core/theme-original"
-import { GRAPH_STATS, STATS_API, useRemote, type Remote } from "./data"
-import { adaCompact, commas, compact, percent, truncate, units } from "./format"
-import type { Cached, CounterStats, HealthStats, StatsFunding, StatsPools, StatsPrice, StatsToken } from "./types"
-import { Copyable, RemoteState, Stats, Table, Tag, type Column } from "./ui"
+import { CardanoValue, PriceSource, useAdaPrice } from "./CardanoValue"
+import { WikiTabs } from "./WikiTabs"
+import { networks } from "./networks"
+import { Chart } from "./Chart"
+import { Dataset, Source } from "./Dataset"
+import { GRAPH_API, REGISTRY, STATS_API, useRemote } from "./data"
+import { bytes, commas, compact, day, decimal, percent, truncate, usd } from "./format"
+import type {
+  Cached,
+  Cardano,
+  Development,
+  GraphLifetime,
+  GraphWindow,
+  PoolEpoch,
+  StatsPools,
+  StatsToken,
+} from "./types"
+import { Copyable, RemoteState, Stats, Table, type Column } from "./ui"
 
-/**
- * Ecosystem Metrics: key indicators and Cardano nodes from the XRAY/Stats API; service counters, infrastructure servers
- * and funding from XRAY/Graph.
- */
-export default function StatsNetwork() {
-  const price = useRemote<StatsPrice, Cached<StatsPrice>>(`${STATS_API}/prices`, { pick: (raw) => raw.data })
-  const xray = useRemote<StatsToken, Cached<StatsToken>>(`${STATS_API}/token`, { pick: (raw) => raw.data })
-  const pools = useRemote<StatsPools, Cached<StatsPools>>(`${STATS_API}/pools`, { pick: (raw) => raw.data })
-  const counter = useRemote<CounterStats>(`${GRAPH_STATS}/services-counter`)
-  const funding = useRemote<StatsFunding[]>(`${GRAPH_STATS}/funding`)
-  const health = useRemote<HealthStats, { data?: HealthStats }>(`${GRAPH_STATS}/services-health-cached`, { pick: (raw) => raw.data! })
+const poolsPath = "/blockchains/cardano/staking"
+const graphStats = GRAPH_API + "/stats"
 
-  // The key metrics wait for the Stats API sources; one failure shows the retry. The XRAY/Graph figures (API calls,
-  // servers, funding) show "—" until their source answers.
-  const all = [price, xray, pools] as Remote<unknown>[]
-  const combined: Remote<true> = {
-    data: all.every((r) => r.data !== undefined) ? true : undefined,
-    loading: all.some((r) => r.loading),
-    error: all.some((r) => r.error),
-    retry: () => all.forEach((r) => r.error && r.retry()),
-  }
-
+export function HomeFacts() {
+  const token = useRemote<Cached<StatsToken>>(STATS_API + "/token")
+  const price = useAdaPrice()
+  const pools = useRemote<Cached<StatsPools>>(STATS_API + poolsPath)
+  const apps = useRemote<{ items: unknown[] }>(REGISTRY)
+  const graph = useRemote<GraphLifetime>(graphStats + "/lifetime")
+  const git = useRemote<Cached<Development>>(STATS_API + "/git")
+  const facts = [
+    ["Mini apps", "/mini-apps/list", apps.data?.items.length],
+    ["XRAY price", "/products/xray-token", usd(token.data?.data.market?.price_usd, 8)],
+    ["Graph requests", "/xray-graph", graph.data && compact(graph.data.request_count)],
+    [
+      "Pool stake",
+      "/xray-stake#pools",
+      pools.data && <CardanoValue lovelace={pools.data.data.live_stake} price={price} />,
+    ],
+    ["Holding addresses", "/products/xray-token", token.data && commas(token.data.data.holders.addresses)],
+    ["Commits · 90 days", "/developers/", git.data && commas(git.data.data.commits_count)],
+  ] as const
   return (
-    <Tabs className="wiki-tabs">
-      <Tab label="Key Metrics">
-        <div className="wiki-view rp-not-doc">
-          <RemoteState remote={combined} rows={5}>
-            <Metrics price={price.data} xray={xray.data} pools={pools.data} counter={counter.data} funding={funding.data} health={health.data} />
-          </RemoteState>
+    <dl className="wiki-facts rp-not-doc">
+      {facts.map(([label, href, value]) => (
+        <div key={label}>
+          <dt>
+            <a href={href}>{label}</a>
+          </dt>
+          <dd>{value ?? "—"}</dd>
         </div>
-      </Tab>
-      <Tab label="Cardano Nodes">
-        <div className="wiki-view rp-not-doc">
-          <RemoteState remote={pools}>
-            <Table columns={nodeColumns(price.data)} rows={pools.data?.pools ?? []} rowKey={(row) => row.pool_id_bech32} />
-          </RemoteState>
-        </div>
-      </Tab>
-      <Tab label="Infrastructure Servers">
-        <div className="wiki-view rp-not-doc">
-          <RemoteState remote={health}>
-            <Table columns={serverColumns} rows={health.data ?? []} rowKey={(row, i) => `${row.host}-${i}`} />
-          </RemoteState>
-        </div>
-      </Tab>
-      <Tab label="Funding">
-        <div className="wiki-view rp-not-doc">
-          <RemoteState remote={funding}>
-            <Table columns={fundingColumns} rows={[...(funding.data ?? [])].reverse()} rowKey={(row) => row.id} />
-          </RemoteState>
-        </div>
-      </Tab>
-    </Tabs>
+      ))}
+    </dl>
   )
 }
 
-function Metrics(props: {
-  price?: StatsPrice
-  xray?: StatsToken
-  pools?: StatsPools
-  counter?: CounterStats
-  funding?: StatsFunding[]
-  health?: HealthStats
-}) {
-  const { price, xray, pools, counter, funding, health } = props
-  const xrayUsd = price?.["ray-network"]?.usd ?? 0
-  const adaUsd = price?.cardano?.usd ?? 0
-  const xrayAda = price?.xray_ada ?? 0
-
+export function TokenFigures({ details = false, brief = false }: { details?: boolean; brief?: boolean }) {
   return (
-    <Stats
-      caption="XRAY/Network Key Indicators"
-      items={[
-        { label: "XRAY Price", value: `$${Number(xrayUsd.toFixed(6))}`, help: "Current XRAY price" },
-        { label: "XRAY Price, ADA", value: `${Number(xrayAda.toFixed(6))} ADA`, help: "Current XRAY price" },
-        { label: "ADA Price", value: `$${Number(adaUsd.toFixed(6))}`, help: "Current ADA price" },
-        {
-          label: "XRAY Market Cap",
-          value: `$${commas(Math.round(xrayUsd * (xray?.supply.circulating ?? 0)))}`,
-          help: "The total market value of a cryptocurrency's circulating supply",
-        },
-        {
-          label: "XRAY Fully-Diluted Value",
-          value: `$${commas(Math.round(xrayUsd * (xray?.supply.total ?? 0)))}`,
-          help: "The market cap if the max supply was in circulation",
-        },
-        { label: "Max Supply", value: `${commas(xray?.supply.total)} XRAY`, help: "The maximum amount of tokens that will ever exist" },
-        { label: "Total Supply", value: `${commas(xray?.supply.circulating)} XRAY`, help: "Total tokens unlocked and circulating" },
-        { label: "Total Supply, %", value: percent(xray?.supply.circulating_pct), help: "Total tokens unlocked and circulating in percentage" },
-        { label: "XRAY Transactions", value: commas(xray?.total_transactions), help: "Total transactions with XRAY tokens" },
-        { label: "XRAY Holders", value: commas(xray?.holders.addresses), help: "Total wallets holding XRAY" },
-        { label: "XRAY/Graph API Calls", value: counter ? commas(counter.total) : "—", help: "Total XRAY/Graph API calls" },
-        { label: "Cardano Nodes Delegated", value: `${pools ? units(pools.live_stake).split(".")[0] : "—"} ADA`, help: "Total ADA delegated to XRAY/Network's nodes" },
-        { label: "Blocks Produced", value: commas(pools?.blocks_count), help: "Total Cardano blocks produced by XRAY pools" },
-        { label: "Cardano Nodes", value: commas(pools?.nodes_count), help: "Total block producing nodes" },
-        { label: "Infrastructure Servers", value: health ? commas(health.length) : "—", help: "Total infrastructure servers" },
-        { label: "Funding Sources", value: funding ? commas(funding.length) : "—", help: "Funding sources to develop XRAY/Network" },
-      ]}
+    <Dataset<StatsToken> path="/token">
+      {(token) => {
+        const market = token.market
+        const change = market?.price_change_24h
+        const identifiers = [
+          ["Policy ID", token.policy_id],
+          ["Fingerprint", token.fingerprint],
+        ]
+        return (
+          <>
+            <Stats
+              items={[
+                {
+                  label: "XRAY price",
+                  value: usd(market?.price_usd, 8),
+                  help: change == null ? undefined : `${change > 0 ? "+" : ""}${percent(change)} over 24 hours`,
+                },
+                { label: "Market cap", value: usd(market?.market_cap_usd) },
+                {
+                  label: "Holding addresses",
+                  value: commas(token.holders.addresses),
+                  help: `${commas(token.holders.staked_wallets)} staked wallets`,
+                },
+                ...(brief
+                  ? []
+                  : [
+                      { label: "Fully diluted value", value: usd(market?.fully_diluted_usd) },
+                      {
+                        label: "Circulating supply",
+                        value: `${compact(token.supply.circulating)} XRAY`,
+                        help: `${percent(token.supply.circulating_pct)} of total supply`,
+                      },
+                      { label: "Transactions", value: commas(token.total_transactions) },
+                    ]),
+              ]}
+            />
+            {details && (
+              <dl className="wiki-pairs">
+                <div>
+                  <dt>Ticker</dt>
+                  <dd>XRAY</dd>
+                </div>
+                <div>
+                  <dt>Fixed supply</dt>
+                  <dd>{commas(token.supply.total)} XRAY</dd>
+                </div>
+                <div>
+                  <dt>Circulating</dt>
+                  <dd>{commas(token.supply.circulating)} XRAY</dd>
+                </div>
+                <div>
+                  <dt>Decimals</dt>
+                  <dd>{token.decimals}</dd>
+                </div>
+                <div>
+                  <dt>Price in ADA</dt>
+                  <dd>{market?.price_ada == null ? "—" : `${decimal(market.price_ada, 8)} ADA`}</dd>
+                </div>
+                <div>
+                  <dt>Mint transaction</dt>
+                  <dd>
+                    <a className="wiki-link" href={`https://cardanoscan.io/transaction/${token.minting_tx_hash}`}>
+                      {day(token.creation_time)}
+                    </a>
+                  </dd>
+                </div>
+                {identifiers.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>
+                      <Copyable copy={value}>
+                        <code className="wiki-hash">{value}</code>
+                      </Copyable>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </>
+        )
+      }}
+    </Dataset>
+  )
+}
+
+export function NetworkFigures() {
+  const price = useAdaPrice()
+  const figure = (label: string, lovelace: string, help: string) => ({
+    label,
+    value: <CardanoValue lovelace={lovelace} price={price} />,
+    help,
+  })
+  return (
+    <Dataset<Cardano> path="/blockchains/cardano/network">
+      {({ tip, epoch, totals }) => (
+        <>
+          <Stats
+            items={[
+              { label: "Current epoch", value: tip.epoch_no, help: `Block ${commas(tip.block_no)}` },
+              {
+                label: "Transactions",
+                value: commas(epoch.tx_count),
+                help: `${commas(epoch.block_count)} blocks this epoch`,
+              },
+              figure("Active stake", epoch.active_stake, "Across Cardano this epoch"),
+              figure("Circulation", totals.circulation, "ADA in circulation"),
+              figure("Treasury", totals.treasury, "Funds held by the protocol"),
+              figure("Reserves", totals.reserves, "ADA awaiting distribution"),
+            ]}
+          />
+          <PriceSource price={price} />
+        </>
+      )}
+    </Dataset>
+  )
+}
+
+const poolColumns = (price: ReturnType<typeof useAdaPrice>): Column<StatsPools["pools"][number]>[] => [
+  {
+    key: "ticker",
+    title: "Pool",
+    render: (row) => <Copyable copy={row.pool_id_bech32}>{row.ticker || truncate(row.pool_id_bech32)}</Copyable>,
+  },
+  {
+    key: "stake",
+    title: "Stake (USD)",
+    align: "end",
+    render: (row) => <CardanoValue lovelace={row.live_stake} price={price} />,
+    sort: (a, b) => Number(a.live_stake) - Number(b.live_stake),
+  },
+  {
+    key: "delegators",
+    title: "Delegators",
+    align: "end",
+    render: (row) => commas(row.live_delegators),
+    sort: (a, b) => a.live_delegators - b.live_delegators,
+  },
+  {
+    key: "blocks",
+    title: "Blocks",
+    align: "end",
+    render: (row) => commas(row.block_count),
+    sort: (a, b) => a.block_count - b.block_count,
+  },
+]
+
+function Pools({ list }: { list: boolean }) {
+  const price = useAdaPrice()
+  return (
+    <Dataset<StatsPools> path={poolsPath}>
+      {(pools) => (
+        <>
+          <Stats
+            items={[
+              {
+                label: "Delegated stake",
+                value: <CardanoValue lovelace={pools.live_stake} price={price} />,
+                help: "Across all XRAY pools",
+              },
+              { label: "Delegators", value: commas(pools.delegators_count), help: "Wallets delegating now" },
+              { label: "Blocks produced", value: commas(pools.blocks_count), help: "Since pool launch" },
+              { label: "Pools", value: commas(pools.nodes_count), help: "Operated by XRAY/Network" },
+            ]}
+          />
+          <PriceSource price={price} />
+          {list && <Table columns={poolColumns(price)} rows={pools.pools} rowKey={(row) => row.pool_id_bech32} />}
+        </>
+      )}
+    </Dataset>
+  )
+}
+
+/** Keep each network's figures and history together. Only Cardano has a live feed. */
+export function BlockchainStats({ stake = false, list = false }: { stake?: boolean; list?: boolean }) {
+  const chains = Object.entries(networks)
+  return (
+    <WikiTabs
+      className="wiki-chains rp-not-doc"
+      label={stake ? "Staking by blockchain" : "Network activity by blockchain"}
+      labels={chains.map(([, [name]]) => name)}
+      panels={chains.map(([id, [name, asset]]) => {
+        if (id === "cardano") {
+          return stake ? (
+            <>
+              <Pools list={list} />
+              <h3 id={list ? "pool-history" : "delegators-and-blocks-per-epoch"}>Delegators and blocks per epoch</h3>
+              <p>
+                Each bar covers one Cardano epoch. Compare delegating wallets with blocks produced by XRAY/Network pools
+                over the latest 73 epochs.
+              </p>
+              <PoolHistory />
+            </>
+          ) : (
+            <NetworkFigures />
+          )
+        }
+        return (
+          <div className="wiki-chain-summary">
+            <a className="wiki-link" href={`/blockchains/${id}`}>
+              {name}
+              {asset !== name && ` · ${asset}`}
+            </a>
+            <span>XRAY/App integration · In development</span>
+          </div>
+        )
+      })}
     />
   )
 }
 
-type Pool = StatsPools["pools"][number]
+function History({
+  labels,
+  values,
+  metric,
+  axis,
+  title,
+}: {
+  labels: (number | string)[]
+  values: number[]
+  metric: string
+  axis: string
+  title: (i: number) => string
+}) {
+  if (!labels.length) return <p>No records for this period.</p>
+  return (
+    <Chart
+      labels={labels}
+      series={[{ name: metric, kind: "bar", color: "var(--wiki-series-1)", values }]}
+      xTitle={axis}
+      yTitle={metric}
+      height={245}
+      summary={`${metric} by ${axis.toLowerCase()}, ${title(0)} to ${title(labels.length - 1)}. Use the arrow keys to explore.`}
+      tooltipTitle={title}
+      tooltipRows={(i) => [{ label: metric, value: commas(values[i]) }]}
+    />
+  )
+}
 
-const nodeColumns = (price?: StatsPrice): Column<Pool>[] => [
-  { key: "n", title: "#", width: "56px", render: (_, i) => i + 1 },
-  { key: "ticker", title: "Ticker", render: (row) => <strong>{row.ticker}</strong> },
-  { key: "id", title: "Pool ID", render: (row) => <Copyable copy={row.pool_id_bech32}>{truncate(row.pool_id_bech32)}</Copyable> },
-  { key: "stake", title: "Live Stake", align: "end", render: (row) => `${adaCompact(row.live_stake)} ADA` },
-  {
-    key: "usd",
-    title: "In USD",
-    align: "end",
-    render: (row) => `$${compact((Number(row.live_stake) / 1_000_000) * (price?.cardano?.usd ?? 0))}`,
-  },
-  { key: "blocks", title: "Blocks", align: "end", render: (row) => commas(row.block_count) },
-  {
-    key: "health",
-    title: "Health",
-    render: (row) => (row.status === "registered" ? <Tag tone="success">active</Tag> : <Tag tone="danger">{row.status}</Tag>),
-  },
-]
+function PoolHistory() {
+  return (
+    <Dataset<PoolEpoch[]> path={poolsPath + "/history"}>
+      {(history) => {
+        const epochs = history.slice(-73)
+        const labels = epochs.map((e) => e.epoch_no)
+        const title = (i: number) => `Epoch ${labels[i]}`
+        return (
+          <>
+            <History
+              axis="Epoch"
+              metric="Delegators"
+              labels={labels}
+              title={title}
+              values={epochs.map((e) => e.delegator_count)}
+            />
+            <History
+              axis="Epoch"
+              metric="Blocks"
+              labels={labels}
+              title={title}
+              values={epochs.map((e) => e.block_count)}
+            />
+          </>
+        )
+      }}
+    </Dataset>
+  )
+}
 
-const serverColumns: Column<HealthStats[number]>[] = [
-  { key: "n", title: "#", width: "56px", render: (_, i) => i + 1 },
-  { key: "service", title: "Service", render: (row) => <strong>{row.service} API</strong> },
-  { key: "network", title: "Network", render: (row) => row.network },
-  { key: "host", title: "Host", render: () => <i>hidden</i> },
-  { key: "ports", title: "Ports", render: () => <i>hidden</i> },
-  {
-    key: "health",
-    title: "Health",
-    render: (row) => (row.healthy ? <Tag tone="success">healthy</Tag> : <Tag tone="danger">down</Tag>),
-  },
-]
+export function GraphFigures() {
+  const lifetime = useRemote<GraphLifetime>(graphStats + "/lifetime")
+  const recent = useRemote<GraphWindow>(graphStats)
+  const totals = lifetime.data
+  const rows = recent.data?.usage
+  const traffic = (row: GraphLifetime | GraphWindow["usage"][number]) =>
+    Number(row.ingress_bytes) + Number(row.egress_bytes)
+  return (
+    <div className="wiki-view rp-not-doc">
+      <RemoteState remote={lifetime}>
+        {totals && (
+          <Stats
+            items={[
+              { label: "Total requests", value: commas(totals.request_count) },
+              { label: "Data transferred", value: bytes(traffic(totals)), help: "Inbound and outbound" },
+              { label: "Services", value: totals.service_count, help: `${totals.endpoint_count} endpoints` },
+              { label: "Access keys", value: totals.access_token_count },
+              { label: "Paid usage", value: usd(Number(totals.user_spent_microusd) / 1e6, 2) },
+              {
+                label: "Free requests",
+                value: commas(
+                  totals.usage.reduce((sum, u) => (u.access_type === "free" ? sum + Number(u.request_count) : sum), 0)
+                ),
+              },
+            ]}
+          />
+        )}
+      </RemoteState>
+      <RemoteState remote={recent}>
+        {rows && (
+          <p className="wiki-summary">
+            In the last 24 hours, XRAY/Graph handled{" "}
+            <strong>{commas(rows.reduce((sum, r) => sum + Number(r.request_count), 0))} requests</strong> and
+            transferred <strong>{bytes(rows.reduce((sum, r) => sum + traffic(r), 0))}</strong>.
+          </p>
+        )}
+      </RemoteState>
+      <Source href={graphStats} name="XRAY/Graph usage" at={recent.data?.to} />
+    </div>
+  )
+}
 
-const fundingColumns: Column<StatsFunding>[] = [
-  { key: "id", title: "#", width: "56px", render: (row) => row.id },
-  { key: "amount", title: "Amount", render: (row) => <strong>{row.amount}</strong> },
-  { key: "date", title: "Date", render: (row) => row.date },
-  { key: "description", title: "Description", render: (row) => row.description },
-  {
-    key: "link",
-    title: "Link",
-    render: (row) =>
-      row.link ? (
-        <a className="wiki-link" href={row.link} target="_blank" rel="noopener noreferrer">
-          Link
-        </a>
-      ) : (
-        "—"
-      ),
-  },
-]
+const DAY = 86_400_000
+// Keep one range for the whole page load so the Stats page and Graph share a request.
+const end = Date.now()
+const year = `${graphStats}?from=${new Date(end - 365 * DAY).toISOString()}&to=${new Date(end).toISOString()}`
+
+export function GraphHistory() {
+  const remote = useRemote<GraphWindow>(year)
+  const counts = new Map<string, number>()
+  for (const row of remote.data?.usage ?? []) {
+    const key = row.bucket.slice(0, 10)
+    counts.set(key, (counts.get(key) ?? 0) + Number(row.request_count))
+  }
+  const first = [...counts.keys()].sort()[0]
+  const days: string[] = []
+  for (let t = Date.parse(first); t <= end; t += DAY) days.push(new Date(t).toISOString().slice(0, 10))
+  return (
+    <div className="wiki-view rp-not-doc">
+      <RemoteState remote={remote}>
+        <History
+          labels={days.map((d) => day(d).replace(/ \d{4}$/, ""))}
+          values={days.map((d) => counts.get(d) ?? 0)}
+          axis="Day (UTC)"
+          metric="Requests"
+          title={(i) => day(days[i])}
+        />
+        <Source href={year} name="Daily usage" at={remote.data?.to} />
+      </RemoteState>
+    </div>
+  )
+}

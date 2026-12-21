@@ -4,10 +4,11 @@ description: "Choose an SDK, build a mini app or connect to XRAY data services."
 ---
 
 import { AskAI } from "../../components/AskAI"
+import { RequestTabs } from "../../components/RequestTabs"
 
 # Get Started
 
-Choose a starting point for your project. Each tool page links to its documentation or source code.
+XRAY/Network publishes the libraries and APIs used in its own products. Use them to build a standalone wallet, query a service or add a tool to XRAY/App.
 
 ## Ask AI
 
@@ -15,19 +16,42 @@ Choose a starting point for your project. Each tool page links to its documentat
 
 ## Build a mini app
 
-Start with the [Mini App React Template](/developers/mini-app-template-react). It connects a React
+Start with [Mini App Template React](/developers/mini-app-template-react). It connects a React
 project to XRAY/App through the Mini App Bridge in [XRAY/Libs SDK](/developers/xray-libs).
+Use [Builder](/developers/publish-mini-app) to debug your local project inside XRAY/App.
 The [Mini App Registry API](/developers/mini-app-registry-api) lists published apps.
 
 ## Explore APIs and libraries
 
 - Use [XRAY/Libs SDK](/developers/xray-libs) to work with Cardano addresses and transactions.
-- Search the API catalog and inspect endpoints with the [XRAY/Graph Marketplace API](/developers/xray-graph-api).
+- Use the [XRAY/Graph Data API](/developers/xray-graph-api) to try a free request or connect your app to a paid endpoint.
 - Use the [Stats API](/developers/stats-api) for XRAY token, fund and stake pool statistics.
+
+## Try a public API
+
+Read the [XRAY/Graph catalog](https://graph.xray.app/output/api/data/services) without an access token. Each entry in `items` contains a service name, type and description.
+
+<RequestTabs label="API catalog request">
+
+```js wrapCode
+const response = await fetch("https://graph.xray.app/output/api/data/services")
+if (!response.ok) throw new Error(`Graph returned ${response.status}`)
+
+const { items } = await response.json()
+console.table(items.map(service => ({
+  name: service.service_name,
+  type: service.service_type,
+  description: service.descr_text,
+})))
+```
+
+```sh wrapCode
+curl -fsS "https://graph.xray.app/output/api/data/services"
+```
+
+</RequestTabs>
 
 ## Design and development
 
 [XRAY/Design](/developers/xray-design) provides UI components and design guidance.
 [XRAY/Spectre](/developers/xray-spectre) helps you plan and review changes with a coding agent.
-
-Browse the [XRAY/Network repositories](https://github.com/xray-network) for source code and examples.

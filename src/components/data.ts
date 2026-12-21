@@ -3,9 +3,8 @@ import { useEffect, useRef, useState, type RefObject } from "react"
 // Where the wiki's live data comes from.
 /** XRAY/Stats API (xray-network/homepage, packages/stats-backend): token, tokenomics, pools, prices, Stage 1. */
 export const STATS_API = "https://stats.xraynetwork.io/api"
-/** XRAY/Graph service counters, server health and the funding list (not part of the Stats API). */
-export const GRAPH_STATS = "https://graph.xray.app/output/stats"
-export const PROJECTS_MAP = "https://raw.githubusercontent.com/xray-network/projects-map/refs/heads/main/data"
+export const GRAPH_API = "https://graph.xray.app/output/api/data"
+export const REGISTRY = "https://mini-app-registry.xray.app/api/v1/mini-apps"
 
 // One request per URL per page load: several views read the same endpoint (the tokenomics summary feeds the
 // metrics, both stages and the dev fund).

@@ -1,81 +1,64 @@
-import { GRAPH_STATS, PROJECTS_MAP, useRemote } from "./data"
-import { date, dateTime } from "./format"
-import type { LatestUpdate, StatsGithub } from "./types"
-import { RemoteState, Table, type Column } from "./ui"
+import { Dataset } from "./Dataset"
+import { commas, day } from "./format"
+import type { Commit, Development as GitStats } from "./types"
+import { Stats } from "./ui"
 
-const commitColumns: Column<StatsGithub>[] = [
-  {
-    key: "author",
-    title: "Author",
-    width: "64px",
-    render: (row) => (
-      <a href={row.author_url} target="_blank" rel="noopener noreferrer" title={row.author}>
-        <img className="wiki-avatar" src={row.author_avatar} alt={row.author} loading="lazy" width={32} height={32} />
-      </a>
-    ),
-  },
-  {
-    key: "repo",
-    title: "Repository",
-    render: (row) => (
-      <>
-        <a className="wiki-link" href={row.branch_url} target="_blank" rel="noopener noreferrer">
-          {row.repo_name}
-        </a>
-        <div className="wiki-muted">Branch: {row.branch_name}</div>
-      </>
-    ),
-  },
-  { key: "message", title: "Message", render: (row) => <span className="wiki-wrap">{row.message}</span> },
-  {
-    key: "sha",
-    title: "Commit",
-    render: (row) => (
-      <a className="wiki-link wiki-mono" href={row.url} target="_blank" rel="noopener noreferrer">
-        {row.sha.substring(0, 7)}
-      </a>
-    ),
-  },
-  { key: "visibility", title: "Visibility", render: (row) => (row.repo_private ? "Private" : "Public") },
-  { key: "date", title: "Date", render: (row) => <span className="wiki-nowrap">{dateTime(row.date)}</span> },
-]
-
-/** Commits across the XRAY/Network repositories over the last six months. */
-export function GithubUpdates() {
-  const remote = useRemote<StatsGithub[], { data?: StatsGithub[] }>(`${GRAPH_STATS}/git-commits`, { pick: (raw) => raw.data ?? [] })
+export function Development({ recent = false }: { recent?: boolean }) {
   return (
-    <div className="wiki-view rp-not-doc">
-      <RemoteState remote={remote} rows={8}>
-        <Table columns={commitColumns} rows={remote.data ?? []} rowKey={(row, i) => `${row.sha}-${row.repo_name}-${i}`} pageSizes={[25, 50, 100]} noun="Commits" />
-      </RemoteState>
-    </div>
-  )
-}
-
-const updateColumns: Column<LatestUpdate>[] = [
-  { key: "date", title: "Date", width: "96px", render: (row) => <span className="wiki-nowrap">{date(row.date)}</span> },
-  {
-    key: "items",
-    title: "Update",
-    render: (row) =>
-      row.items.length > 0 && (
-        <ol className="wiki-list">
-          {row.items.map((item, i) => (
-            <li key={i}>{item}</li>
-          ))}
-        </ol>
-      ),
-  },
-]
-
-/** New features, backend and infrastructure updates, and ecosystem initiatives, newest first. */
-export function LatestUpdates() {
-  const remote = useRemote<LatestUpdate[]>(`${PROJECTS_MAP}/latest_updates.json`)
-  return (
-    <div className="wiki-view rp-not-doc">
-      <RemoteState remote={remote} rows={8}>
-        <Table columns={updateColumns} rows={remote.data ?? []} rowKey={(row, i) => `${row.date}-${i}`} pageSizes={[25, 50, 100]} noun="Records" />
-      </RemoteState>
-    </div>
+    <Dataset<GitStats> path="/git">
+      {(activity) => (
+        <>
+          <Stats
+            items={[
+              {
+                label: "Commits · 90 days",
+                value: commas(activity.commits_count),
+                help: activity.last_commit ? `Latest on ${day(activity.last_commit.date)}` : undefined,
+              },
+              {
+                label: "Commits · 30 days",
+                value: commas(activity.commits_30d),
+                help: activity.commits_30d >= 30 ? `About ${Math.round(activity.commits_30d / 30)} per day` : undefined,
+              },
+              {
+                label: "Repositories",
+                value: commas(activity.repos_count),
+                help: `${activity.repos.filter((r) => r.commits > 0).length} with commits in 90 days`,
+              },
+            ]}
+          />
+          {recent && (
+            <Dataset<(Commit | null)[]> path="/git/commits?limit=8" showSource={false}>
+              {(commits) => (
+                <ul className="wiki-rows">
+                  {commits.map((commit) => {
+                    if (!commit) return null
+                    const repo = activity.repos.find((repo) => repo.name === commit.repo)
+                    const title = commit.message.split("\n")[0]
+                    return (
+                      <li key={commit.repo + commit.sha}>
+                        <span>
+                          {repo && !repo.private ? (
+                            <a className="wiki-link" href={commit.url} target="_blank" rel="noopener noreferrer">
+                              {title}
+                            </a>
+                          ) : (
+                            title
+                          )}
+                          <small>
+                            {commit.repo} · {repo?.private ? "Private" : commit.sha.slice(0, 7)}
+                          </small>
+                        </span>
+                        <time>{day(commit.date)}</time>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </Dataset>
+          )}
+        </>
+      )}
+    </Dataset>
   )
 }

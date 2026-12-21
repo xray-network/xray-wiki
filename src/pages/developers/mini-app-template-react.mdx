@@ -1,22 +1,19 @@
 ---
-title: "Mini App React Template"
+title: "Mini App Template React"
 description: "Start a React and TypeScript mini app with the XRAY Mini App Bridge."
 ---
 
 import { AskAI } from "../../components/AskAI"
 import { ProjectLinks } from "../../components/ProjectLinks"
 
-# Mini App React Template
+# Mini App Template React
 
-The React template is a starter project for mini apps that run inside [XRAY/App](/products/xray-app).
-It includes React Router, TypeScript and examples of communicating with the host and a Cardano wallet.
+Mini App Template React is a starter project for mini apps that run inside [XRAY/App](/products/xray-app).
+It includes React Router, TypeScript and examples of communicating with the host and a Cardano wallet. Open the preview to explore the interface. The account and signing examples require a connection to XRAY/App.
 
 <ProjectLinks
-  primary={{ label: "View Template", href: "https://github.com/xray-network/xray-mini-app-template-react" }}
-  secondary={[
-    { label: "Preview", href: "https://mini-app-template-react.xray.app/" },
-    { label: "SDK Documentation", href: "https://wiki.xraynetwork.io/xray-libs/js/" },
-  ]}
+  primary={{ kind: "preview", href: "https://mini-app-template-react.xray.app/" }}
+  secondary={{ kind: "github", href: "https://github.com/xray-network/xray-mini-app-template-react" }}
 />
 
 ## Ask AI
@@ -25,9 +22,47 @@ It includes React Router, TypeScript and examples of communicating with the host
 
 ## Get started
 
-1. Create a project from the template and install the dependencies with `npm install`.
-2. Run `npm run dev` to start the local development server.
-3. Explore the Platform, Cardano and CIP-30 bridge examples before replacing the sample interface.
+Install Git and Node.js **22.22.0 or newer**. The template uses npm **10.8.2**.
 
-The [XRAY/Libs SDK](/developers/xray-libs) provides the bridge. The
-[Mini App Registry API](/developers/mini-app-registry-api) shows how published mini apps appear in the catalog.
+### Clone and run the template
+
+Open a terminal in your projects folder. The template’s lockfile points to a local copy of the XRAY SDK. Install the published SDK explicitly so the project runs on its own.
+
+```sh title="Terminal" wrapCode
+git clone https://github.com/xray-network/xray-mini-app-template-react.git
+cd xray-mini-app-template-react
+npm install @xray-network/xray-js@4.0.0
+npm run dev
+```
+
+Leave the server running and open the **Local** URL printed in the terminal, usually `http://localhost:7220/`. On the first run, Vite prepares dependencies and may reload the page. If the page stays blank after Vite finishes, refresh the tab.
+
+The template shows **Not Connected** in a standalone browser tab. To use the bridge, open the same URL inside XRAY/App.
+
+### Test the bridge in XRAY/App
+
+1. Open [XRAY/Builder](/developers/publish-mini-app) in XRAY/App on the same device and choose **New project**.
+2. Enter a project name and paste the full local URL, including the port. Choose **Create project** and open the preview.
+3. In the preview, select **Platform** → **Get status**. Check the **Bridge log** for a `platform.getStatus` response with `host` set to `xray.app`.
+
+Select an account in XRAY/App and check that the preview updates when you switch accounts. The [XRAY/Libs SDK](/developers/xray-libs) provides the bridge.
+
+## Show the selected network
+
+Add this React component to a template page and render `<AccountNetwork />` inside the app. The bridge updates the component when the user switches accounts in XRAY/App.
+
+```jsx title="React JSX" wrapCode
+import { platformV1 } from "@xray-network/xray-js/mini-app-bridge/react"
+
+export function AccountNetwork() {
+  const { data, loading } = platformV1.useStatus()
+  const account = data?.account
+
+  if (loading) return <p>Loading account…</p>
+  if (!account) return <p>Select an account in XRAY/App.</p>
+
+  return <p>{account.blockchain} · {account.network}</p>
+}
+```
+
+Switch accounts while the XRAY/Builder preview is open. Check that the component shows the selected network and prompts for an account when you disconnect.
