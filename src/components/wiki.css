@@ -1304,6 +1304,42 @@ html .rp-doc h2.rp-toc-include:not(:where(.rp-not-doc *))::before {
   color: var(--xr-link);
 }
 
+.wiki-prompt:has(.wiki-prompt__toggle) {
+  container-type: inline-size;
+}
+
+.wiki-prompts .wiki-prompt__toggle {
+  margin-left: auto;
+}
+
+.wiki-prompt__toggle svg {
+  transform: rotate(90deg);
+}
+
+.wiki-prompt__toggle[aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+
+@container (max-width: 460px) {
+  .wiki-prompt__toggle span {
+    display: none;
+  }
+}
+
+@container (max-width: 340px) {
+  .wiki-prompt__bar {
+    flex-wrap: wrap;
+  }
+
+  .wiki-prompt__bar label {
+    flex-basis: 100%;
+  }
+
+  .wiki-prompt__toggle {
+    margin-left: auto;
+  }
+}
+
 .wiki-prompt__bar button:hover {
   background: var(--xr-panel);
 }
@@ -1376,6 +1412,17 @@ html .rp-doc h2.rp-toc-include:not(:where(.rp-not-doc *))::before {
   min-height: 2.5lh;
   padding-top: 0;
   max-height: 16rem;
+}
+
+/* Fade the preview without shortening the editable text or the clipboard value. */
+.wiki-prompt textarea[data-collapsed="true"] {
+  min-height: 0;
+  max-height: 2lh;
+  padding-block: 0;
+  margin-block: 16px 12px;
+  overflow: hidden;
+  resize: none;
+  mask-image: linear-gradient(black calc(100% - 1.35lh), transparent);
 }
 
 @media (max-width: 768px) {

@@ -7,6 +7,7 @@ function PromptEditor({ title, text, layout }: { title: string; text: string; la
   const id = useId()
   const field = useRef<HTMLTextAreaElement>(null)
   const [draft, setDraft] = useState(text)
+  const [expanded, setExpanded] = useState(layout === "hero")
   const { state, onCopy } = useClipboard(draft, () => {
     field.current?.focus()
     field.current?.select()
@@ -39,6 +40,22 @@ function PromptEditor({ title, text, layout }: { title: string; text: string; la
         <span aria-live="polite">{state === "copied" ? "Copied!" : "Copy Prompt"}</span>
       </button>
       {tabbed && reset}
+      {layout !== "hero" && (
+        <button
+          type="button"
+          className="wiki-prompt__toggle"
+          aria-controls={id}
+          aria-expanded={expanded}
+          aria-label={expanded ? "Collapse prompt" : "Expand prompt"}
+          onClick={() => {
+            if (expanded && field.current) field.current.scrollTop = 0
+            setExpanded(!expanded)
+          }}
+        >
+          <span>{expanded ? "Collapse" : "Expand"}</span>
+          <Icon name="chevronRight" />
+        </button>
+      )}
     </div>
   )
 
@@ -50,9 +67,11 @@ function PromptEditor({ title, text, layout }: { title: string; text: string; la
         ref={field}
         id={id}
         aria-label={tabbed ? title : undefined}
+        data-collapsed={!expanded}
         value={draft}
         rows={layout === "hero" ? 3 : 12}
         spellCheck={false}
+        onFocus={() => setExpanded(true)}
         onChange={(event) => setDraft(event.target.value)}
       />
       {tabbed && controls}
