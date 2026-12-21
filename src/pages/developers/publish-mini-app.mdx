@@ -1,0 +1,52 @@
+---
+title: "Publish Mini App"
+description: "Use the XRAY/Builder mini app to preview and debug your project inside XRAY/App. Publishing is in development."
+---
+
+import { AskAI } from "../../components/AskAI"
+import { ProjectLinks } from "../../components/ProjectLinks"
+
+# Publish Mini App
+
+Use the **XRAY/Builder mini app** to preview and debug your project inside [XRAY/App](/products/xray-app) while you edit it locally. You can test how your app responds to account changes and inspect the messages it exchanges with XRAY/App.
+
+**Publishing is in development.** Builder saves your project settings in this browser.
+
+<ProjectLinks
+  primary={{ label: "Open Mini App", href: "https://xray.app/xray/builder" }}
+  secondary={{ label: "Read Full Documentation", href: "https://wiki.xraynetwork.io/mini-apps/xray-builder/" }}
+/>
+
+## Ask AI
+
+<AskAI topic="publish" />
+
+## Connect your development server
+
+1. Start your mini app locally. If you use [Mini App Template React](/developers/mini-app-template-react), run `npm run dev` and copy the full URL from the terminal.
+2. Open Builder in XRAY/App and choose **New project**.
+3. Enter a unique project name and the development URL, including the port. Select **Create project** and open the preview.
+
+Keep your development server running. The URL must be reachable from the device running XRAY/App, and the page must allow embedding.
+
+## Debug inside XRAY/App
+
+Open **Event Log** in the preview panel to inspect SDK requests, responses and events. To check the connection, run this code in your mini app’s browser entry point with the [XRAY/Libs SDK](/developers/xray-libs) installed.
+
+```js title="JavaScript" wrapCode
+import { clientPlatformV1 } from "@xray-network/xray-js/mini-app-bridge"
+
+const status = await clientPlatformV1.getStatus()
+if (status.ok) {
+  console.log("Host", status.payload.host)
+  console.log("Account context", status.context)
+} else {
+  console.error(status.error.code, status.error.message)
+}
+```
+
+Look for `getStatus` in the log. When the host replies with `xray.app`, Builder shows **Connected to XRAY**. A `null` account context means no account is selected. Use **Reload preview** to start a fresh session after a change.
+
+## Catalog listing
+
+The [Mini App Registry](/developers/mini-app-registry-api) stores each app’s name, description, icon, categories and blockchains. Published entries appear in the [Mini Apps List](/mini-apps/list).

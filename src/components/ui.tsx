@@ -86,22 +86,31 @@ export function Tag({ tone = "neutral", children }: { tone?: "neutral" | "succes
   return <span className={`wiki-tag wiki-tag--${tone}`}>{children}</span>
 }
 
-/** A value with a button that copies `copy` (the full hash or address when the value is shortened). */
-export function Copyable({ children, copy }: { children: ReactNode; copy: string }) {
+export function useClipboard(text: string, onError?: () => void) {
   const [state, setState] = useState<"idle" | "copied" | "error">("idle")
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => {
+    setState("idle")
+    return () => clearTimeout(timer.current)
+  }, [text])
 
   const onCopy = async () => {
     try {
-      await navigator.clipboard.writeText(copy)
+      await navigator.clipboard.writeText(text)
       setState("copied")
     } catch {
       setState("error")
+      onError?.()
     }
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setState("idle"), 2000)
   }
+  return { state, onCopy }
+}
+
+/** A value with a button that copies `copy` (the full hash or address when the value is shortened). */
+export function Copyable({ children, copy }: { children: ReactNode; copy: string }) {
+  const { state, onCopy } = useClipboard(copy)
   const label = state === "copied" ? "Copied!" : state === "error" ? "Unable to copy" : "Copy to clipboard"
 
   return (

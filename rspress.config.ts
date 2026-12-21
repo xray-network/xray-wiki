@@ -75,6 +75,7 @@ const sidebar = [
           { text: "XRAY/Design", link: "/developers/xray-design" },
           { text: "XRAY/Spectre", link: "/developers/xray-spectre" },
           { text: "Mini App React Template", link: "/developers/mini-app-template-react" },
+          { text: "Publish Mini App", link: "/developers/publish-mini-app" },
         ],
       },
       {
