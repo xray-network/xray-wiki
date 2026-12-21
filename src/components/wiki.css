@@ -403,7 +403,7 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   cursor: pointer;
 }
 
-.wiki-sort > span {
+.wiki-sort > .wiki-arrow {
   color: var(--xr-fg-disabled);
 }
 
@@ -412,7 +412,7 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   color: var(--xr-fg);
 }
 
-.wiki-sort[data-active] > span {
+.wiki-sort[data-active] > .wiki-arrow {
   color: var(--xr-link);
 }
 
@@ -916,6 +916,115 @@ html .wiki-tabs > .rp-tabs__content > .rp-tabs__content__item {
   .wiki-social {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Mini app registry */
+.wiki-directory__filters,
+.wiki-app__head,
+.wiki-app__tags,
+.wiki-app__links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wiki-directory__filters,
+.wiki-app__tags,
+.wiki-app__links {
+  flex-wrap: wrap;
+}
+
+.wiki-directory__filters .wiki-search {
+  min-width: 0;
+  max-width: none;
+  flex-basis: 185px;
+}
+
+.wiki-directory__filters select {
+  min-width: 0;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--xr-border-strong);
+  border-radius: var(--xr-radius-pill);
+  background: var(--xr-surface);
+  color: var(--xr-fg);
+  font: inherit;
+}
+
+.wiki-directory__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wiki-directory {
+  container-type: inline-size;
+}
+
+@container (max-width: 575px) {
+  .wiki-directory__filters .wiki-search {
+    flex-basis: 100%;
+  }
+
+  .wiki-directory__filters select {
+    flex: 1;
+    padding: 0 6px;
+  }
+
+  .wiki-directory__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wiki-app {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--xr-border);
+  border-radius: var(--xr-radius-panel);
+  background: var(--xr-panel);
+  overflow-wrap: anywhere;
+}
+
+.wiki-app__head img {
+  flex: none;
+  border-radius: 12px;
+}
+
+.wiki-app h2 {
+  margin: 0;
+  color: var(--xr-fg);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.wiki-app p {
+  margin: 0;
+}
+
+.wiki-app__tags {
+  margin-top: auto;
+  color: var(--xr-fg-muted);
+  font-size: 12px;
+}
+
+.wiki-app__links {
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px dashed var(--xr-border);
+}
+
+.wiki-app__links a {
+  color: var(--xr-link);
+  font-weight: 500;
+}
+
+.wiki-app__links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* ---- Doc pages: actions and placeholders ---------------------------------------------------------------------- */

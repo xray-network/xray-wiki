@@ -1,11 +1,34 @@
-# Cloudflare static-asset redirects. Pages that moved keep their old addresses working (/xray-app itself now serves
-# the XRAY/App overview, /xray-app/).
-/xray-app.html /xray-app/ 301
-/xray-tokenomics /tokenomics 301
-/xray-tokenomics.html /tokenomics 301
-/xray-network /about 301
-/xray-network.html /about 301
-/xray-token/tokenomics /tokenomics 301
-/xray-token/tokenomics.html /tokenomics 301
-/xray-token/distribution /xray-token/ 301
-/xray-token/distribution.html /xray-token/ 301
+# Former overview URLs on the network wiki.
+/products/mini-apps /mini-apps/ 301
+/products/xray-graph /xray-graph 301
+/products/xray-stake /xray-stake 301
+/developers/blockchain-data-api /developers/xray-graph-api 301
+/js/ /xray-libs/js/ 301
+/cardano-lib/ /xray-libs/cardano-lib/ 301
+
+# After the mini app Workers move, requests for their old paths reach the network Worker.
+/mini-apps/ai /mini-apps/xray-ai/ 301
+/mini-apps/builder /mini-apps/xray-builder/ 301
+/mini-apps/cardano-assets /mini-apps/xray-cardano-assets/ 301
+/mini-apps/cardano-explorer /mini-apps/xray-cardano-explorer/ 301
+/mini-apps/cardano-transactions /mini-apps/xray-cardano-transactions/ 301
+/mini-apps/cardano-wallet /mini-apps/xray-cardano-wallet/ 301
+/mini-apps/governance /mini-apps/xray-governance/ 301
+/mini-apps/graph /mini-apps/xray-graph/ 301
+/mini-apps/launchpad /mini-apps/xray-launchpad/ 301
+/mini-apps/minterr /mini-apps/xray-minterr/ 301
+/mini-apps/stake /mini-apps/xray-stake/ 301
+/mini-apps/swap /mini-apps/xray-swap/ 301
+
+/mini-apps/ai/* /mini-apps/xray-ai/:splat 301
+/mini-apps/builder/* /mini-apps/xray-builder/:splat 301
+/mini-apps/cardano-assets/* /mini-apps/xray-cardano-assets/:splat 301
+/mini-apps/cardano-explorer/* /mini-apps/xray-cardano-explorer/:splat 301
+/mini-apps/cardano-transactions/* /mini-apps/xray-cardano-transactions/:splat 301
+/mini-apps/cardano-wallet/* /mini-apps/xray-cardano-wallet/:splat 301
+/mini-apps/governance/* /mini-apps/xray-governance/:splat 301
+/mini-apps/graph/* /mini-apps/xray-graph/:splat 301
+/mini-apps/launchpad/* /mini-apps/xray-launchpad/:splat 301
+/mini-apps/minterr/* /mini-apps/xray-minterr/:splat 301
+/mini-apps/stake/* /mini-apps/xray-stake/:splat 301
+/mini-apps/swap/* /mini-apps/xray-swap/:splat 301

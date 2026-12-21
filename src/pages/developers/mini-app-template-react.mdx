@@ -1,5 +1,28 @@
 ---
 title: "Mini App React Template"
+description: "Start a React and TypeScript mini app with the XRAY Mini App Bridge."
 ---
 
+import { ProjectLinks } from "../../components/ProjectLinks"
+
 # Mini App React Template
+
+The React template is a starter project for mini apps that run inside [XRAY/App](/products/xray-app).
+It includes React Router, TypeScript and examples of communicating with the host and a Cardano wallet.
+
+<ProjectLinks
+  primary={{ label: "View Template", href: "https://github.com/xray-network/xray-mini-app-template-react" }}
+  secondary={[
+    { label: "Preview", href: "https://mini-app-template-react.xray.app/" },
+    { label: "SDK Documentation", href: "https://wiki.xraynetwork.io/xray-libs/js/" },
+  ]}
+/>
+
+## Get started
+
+1. Create a project from the template and install the dependencies with `npm install`.
+2. Run `npm run dev` to start the local development server.
+3. Explore the Platform, Cardano and CIP-30 bridge examples before replacing the sample interface.
+
+The [XRAY/Libs SDK](/developers/xray-libs) provides the bridge. The
+[Mini App Registry API](/developers/mini-app-registry-api) shows how published mini apps appear in the catalog.

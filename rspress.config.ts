@@ -1,9 +1,5 @@
 import { defineConfig } from "@rspress/core"
 
-// The wiki's pages, in sections that open and close from their labels. XRAY/Network starts open, the other sections
-// closed; pages with sub-pages start closed. A section or page holding the current
-// page opens itself. The sections follow the homepage's menu (../homepage, app/site.ts): XRAY/Network, with Tokenomics
-// in it, is its About menu; Services, with XRAY/Token, is its Products and Services together.
 const sidebar = [
   { text: "Home", link: "/" },
   {
@@ -19,29 +15,34 @@ const sidebar = [
     ],
   },
   {
-    text: "Services",
+    text: "Products",
     collapsible: true,
     collapsed: true,
     items: [
-      { text: "Overview", link: "/services/" },
-      { text: "XRAY/Token", link: "/xray-token/" },
-      // XRAY/App's pages are their own worker in production (/xray-app/, ../xray-app/wiki), so these links are full
-      // page loads, as Brand's are.
+      { text: "Overview", link: "/products/" },
       {
         text: "XRAY/App",
         collapsible: true,
         collapsed: true,
         items: [
-          { text: "Overview", link: "/xray-app/" },
-          // Using XRAY/App on the web and installing it as an app (PWA).
-          { text: "Get the App", link: "/xray-app/get-the-app" },
+          { text: "Overview", link: "/products/xray-app" },
+          { text: "Get the App", link: "/products/xray-app/get-the-app" },
         ],
       },
-      { text: "XRAY/Vault", link: "/xray-vault" },
-      { text: "XRAY/ID", link: "/xray-id" },
-      // Not /mini-apps/: everything under it belongs to the mini app workers in production. This page is the XRAY/App
-      // worker's.
-      { text: "Mini Apps", link: "/xray-app/mini-apps" },
+      { text: "XRAY/Vault", link: "/products/xray-vault" },
+      { text: "XRAY/ID", link: "/products/xray-id" },
+      { text: "XRAY/Token", link: "/products/xray-token" },
+    ],
+  },
+  {
+    text: "Mini Apps",
+    collapsible: true,
+    collapsed: true,
+    items: [
+      { text: "Overview", link: "/mini-apps/" },
+      { text: "Mini Apps List", link: "/mini-apps/list" },
+      { text: "XRAY/Graph", link: "/xray-graph" },
+      { text: "XRAY/Stake", link: "/xray-stake" },
     ],
   },
   {
@@ -81,7 +82,7 @@ const sidebar = [
         collapsible: true,
         collapsed: true,
         items: [
-          { text: "XRAY/Graph Data APIs", link: "/developers/blockchain-data-api" },
+          { text: "XRAY/Graph Marketplace API", link: "/developers/xray-graph-api" },
           { text: "Mini App Registry API", link: "/developers/mini-app-registry-api" },
           { text: "Stats API", link: "/developers/stats-api" },
         ],
@@ -99,8 +100,9 @@ const sidebar = [
       { text: "XRAY/Foundation", link: "https://xray.foundation" },
       { text: "Terms of Service", link: "/terms-of-service" },
       { text: "Privacy Policy", link: "/privacy-policy" },
-      // The brand page is its own worker in production (/brand/), so the link is a full page load.
+      // These sites have their own Workers, so each link loads a new page.
       { text: "Brand", link: "/brand/" },
+      { text: "Incidents", link: "/incidents/" },
     ],
   },
 ]

@@ -11,6 +11,9 @@ const ICONS = {
   clock: "M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
   chevronLeft: "M15.75 19.5 8.25 12l7.5-7.5",
   chevronRight: "m8.25 4.5 7.5 7.5-7.5 7.5",
+  arrowUp: "M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18",
+  arrowDown: "M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3",
+  arrowVertical: "M7 8l5-5 5 5M12 3v18m-5-5 5 5 5-5",
   arrowUpRight: "m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25",
   arrowRight: "M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3",
 }
@@ -230,7 +233,7 @@ export function Table<T>({ columns, rows, rowKey, pageSizes, noun = "Records", s
                     {column.sort ? (
                       <button type="button" className="wiki-sort" onClick={() => toggleSort(column.key)} data-active={active || undefined}>
                         {column.title}
-                        <span aria-hidden="true">{active ? (sort!.dir === 1 ? "↑" : "↓") : "↕"}</span>
+                        <Icon name={active ? (sort!.dir === 1 ? "arrowUp" : "arrowDown") : "arrowVertical"} className="wiki-arrow" />
                       </button>
                     ) : (
                       column.title

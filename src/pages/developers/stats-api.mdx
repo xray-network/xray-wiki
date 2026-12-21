@@ -1,5 +1,25 @@
 ---
 title: "Stats API"
+description: "Read public XRAY/Network data for tokens, fund balances and project activity."
 ---
 
+import { ProjectLinks } from "../../components/ProjectLinks"
+
 # Stats API
+
+The Stats API provides public XRAY/Network data for dashboards and reports.
+Use it to check the XRAY token supply, explore fund balances or display roadmap progress.
+
+<ProjectLinks
+  primary={{ label: "API Reference", href: "https://stats.xraynetwork.io/api/" }}
+  secondary={{ label: "OpenAPI JSON", href: "https://stats.xraynetwork.io/api/openapi.json" }}
+/>
+
+## Get started
+
+Open the [token summary](https://stats.xraynetwork.io/api/token) to inspect a response.
+For a breakdown of the allocations described in [Tokenomics](/tokenomics), read the
+[fund balances](https://stats.xraynetwork.io/api/funds).
+
+For typed requests, use the `@xray-network/xray-stats-client` package. The OpenAPI document describes
+the available endpoints, query parameters and response fields.

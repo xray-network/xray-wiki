@@ -1,5 +1,27 @@
 ---
 title: "XRAY/Libs SDK"
+description: "JavaScript and TypeScript libraries for building Cardano applications and XRAY mini apps."
 ---
 
+import { ProjectLinks } from "../../components/ProjectLinks"
+
 # XRAY/Libs SDK
+
+XRAY/Libs provides a JavaScript and TypeScript SDK for building blockchain applications.
+It includes Cardano protocol libraries and the bridge that connects mini apps to XRAY/App.
+
+<ProjectLinks
+  primary={{ label: "Read Documentation", href: "https://wiki.xraynetwork.io/xray-libs/" }}
+  secondary={{ label: "GitHub", href: "https://github.com/xray-network/xray-libs" }}
+/>
+
+## Choose a library
+
+- [XRAY/JS](https://wiki.xraynetwork.io/xray-libs/js/) provides application APIs for working with Cardano addresses and transactions.
+- [Cardano Lib](https://wiki.xraynetwork.io/xray-libs/cardano-lib/) exposes protocol types, serialization and transaction building.
+- [Mini App Bridge](https://github.com/xray-network/xray-libs/tree/main/js/xray-js-mini-app-bridge) connects a mini app to the host and wallet through versioned APIs.
+
+## Get started
+
+For a standalone application, start with the `@xray-network/xray-js` package. For a mini app,
+use the [React template](/developers/mini-app-template-react) to see the bridge in a working project.

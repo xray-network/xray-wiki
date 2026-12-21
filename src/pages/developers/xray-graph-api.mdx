@@ -1,0 +1,27 @@
+---
+title: "XRAY/Graph Marketplace API"
+description: "Search the XRAY/Graph marketplace, inspect service endpoints and retrieve usage statistics."
+---
+
+import { ProjectLinks } from "../../components/ProjectLinks"
+
+# XRAY/Graph Marketplace API
+
+[XRAY/Graph](/xray-graph) is an API marketplace. Use the marketplace API to search the catalog,
+inspect service endpoints and retrieve usage statistics from your application.
+
+The catalog currently includes Cardano data APIs. To query Cardano transactions, for example,
+find Koios in the catalog and use the endpoint listed for that service.
+
+<ProjectLinks
+  primary={{ label: "API Reference", href: "https://graph.xray.app/output/api/" }}
+  secondary={{ label: "OpenAPI JSON", href: "https://graph.xray.app/output/api/openapi.json" }}
+/>
+
+## Get started
+
+Open the [service catalog](https://graph.xray.app/output/api/data/services) to see the JSON response.
+Choose a service name, then use `GET /data/services/{service_name}` under the same API base to inspect it.
+
+The `@xray-network/xray-mini-app-graph-output-client` package provides typed requests.
+For the mini app’s documentation, visit the [Graph wiki](https://wiki.xraynetwork.io/mini-apps/xray-graph/).

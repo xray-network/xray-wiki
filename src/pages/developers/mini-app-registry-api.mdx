@@ -1,5 +1,28 @@
 ---
 title: "Mini App Registry API"
+description: "Read the public XRAY/App catalog and find individual mini apps by namespace and ID."
 ---
 
+import { ProjectLinks } from "../../components/ProjectLinks"
+
 # Mini App Registry API
+
+The registry publishes the catalog used by [XRAY/App](/products/xray-app) and the [Mini Apps List](/mini-apps/list).
+Each entry includes a name, description, developer, icon, categories and supported blockchains.
+
+<ProjectLinks
+  primary={{ label: "API Reference", href: "https://mini-app-registry.xray.app/api/" }}
+  secondary={{ label: "OpenAPI JSON", href: "https://mini-app-registry.xray.app/api/openapi.json" }}
+/>
+
+## Get started
+
+Read the [public catalog](https://mini-app-registry.xray.app/api/v1/mini-apps) and use the `items` array.
+To narrow the results, filter by [blockchain and namespace](https://mini-app-registry.xray.app/api/v1/mini-apps?blockchain=cardano&namespace=xray).
+For typed requests, use the `@xray-network/xray-app-registry-client` package.
+
+## Link to an app
+
+Each mini app has a namespace and an ID. For example, the [Graph record](https://mini-app-registry.xray.app/api/v1/mini-apps/xray/graph)
+uses `xray` and `graph`. Its [documentation](https://wiki.xraynetwork.io/mini-apps/xray-graph/) lives at
+`/mini-apps/xray-graph/`, and [XRAY/App](https://xray.app/xray/graph) opens it at `/xray/graph`.
