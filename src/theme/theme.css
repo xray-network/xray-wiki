@@ -346,7 +346,7 @@ html .rp-doc :where(h3):not(:where(.rp-not-doc *)) {
 }
 
 html .rp-doc :where(p, li):not(:where(.rp-not-doc *)) {
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   font-size: 16px;
   line-height: 1.8;
 }
@@ -508,7 +508,7 @@ html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-plac
 
 .spectre-home {
   --home-guide: 32px; /* how far the dashed guides sit outside the column */
-  color: var(--rp-c-text-2);
+  color: var(--xr-fg-body);
   font-size: 16px;
   line-height: 1.65;
   padding-bottom: 24px;
@@ -656,7 +656,7 @@ html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-plac
 
 .spectre-home .spectre-lead {
   max-width: 560px;
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   font-size: 18px;
   line-height: 1.6;
   text-wrap: pretty;
@@ -862,7 +862,7 @@ html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-plac
 :is(.spectre-start, .spectre-workflow, .spectre-browse) > p {
   padding-bottom: 28px;
   border-bottom: 1px solid var(--xr-border);
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   font-size: 17px;
 }
 
@@ -1006,7 +1006,7 @@ html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-plac
 }
 
 .spectre-workflow-list > li > p {
-  color: var(--rp-c-text-2);
+  color: var(--xr-fg-body);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -1056,7 +1056,7 @@ html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-plac
   display: flex;
   flex-direction: column;
   padding: 24px 28px 28px;
-  color: var(--rp-c-text-2);
+  color: var(--xr-fg-body);
 }
 
 .spectre-resources > .spectre-resource:nth-child(even) {
@@ -1103,7 +1103,7 @@ html .rp-doc-layout__container:has(.spectre-home) > .rp-doc-layout__outline-plac
 
 .spectre-resource p {
   max-width: 420px;
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   font-size: 15px;
   line-height: 1.6;
 }
@@ -1590,19 +1590,9 @@ html .rp-doc-layout__doc-container:has(.spectre-home) .wiki-page-arrows {
   display: none;
 }
 
-/* Theme switch (SwitchAppearance.tsx). The theme changes as one view transition, the ray drawn over it: no cross-fade, and the new theme on top whichever
-   way it goes (Rspress puts the old one on top when switching to dark, for its own shrinking circle). */
-html:root::view-transition-old(root),
-html:root::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-html:root::view-transition-old(root) {
-  z-index: 1;
-}
-html:root::view-transition-new(root) {
-  z-index: 9999;
-}
-html.rp-appearance-transition .rspress-doc {
-  view-transition-name: none !important;
+/* Suppress hover transitions only while Rspress applies the new colors. */
+html.rp-theme-switching *,
+html.rp-theme-switching *::before,
+html.rp-theme-switching *::after {
+  transition: none !important;
 }

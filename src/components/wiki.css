@@ -25,7 +25,7 @@ html:root:is(.rp-dark, .dark) {
   min-width: 0;
   container-type: inline-size;
   margin: 20px 0;
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -210,7 +210,7 @@ html .wiki-request .rp-codeblock {
   padding: 14px 18px;
   border: 1px dashed var(--xr-border-strong);
   border-radius: var(--xr-radius);
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
 }
 
 .wiki-link-button {
@@ -364,7 +364,7 @@ html .wiki-request .rp-codeblock {
 }
 
 .wiki-table__scroll td {
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1369,7 +1369,7 @@ html .rp-doc h2.rp-toc-include:not(:where(.rp-not-doc *))::before {
   padding: 16px 18px;
   border: none;
   background: transparent;
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   font: 400 15px/1.6 var(--xr-font-sans);
   overflow-wrap: anywhere;
 }
@@ -1571,7 +1571,7 @@ html .wiki-actions .spectre-button {
   grid-column: span var(--col-span, 1);
   grid-row: span var(--row-span, 1);
   background: var(--xr-panel);
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   text-decoration: none;
   transition: background-color 120ms var(--xr-ease);
 }
@@ -1635,7 +1635,7 @@ a.wiki-card:focus-visible {
 .spectre-home .wiki-card p {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   font-size: 15px;
   line-height: 1.6;
   -webkit-box-orient: vertical;
@@ -2428,7 +2428,7 @@ html :is(.wiki-footer__col, .wiki-footer__legal) :is(a, button):hover {
 
 .wiki-cookies p {
   margin: 0;
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -2529,7 +2529,7 @@ html .rp-doc-layout__sidebar .rp-sidebar-item[target="_blank"]::after {
 /* Blockchain selectors and USD amounts */
 .wiki-chains {
   margin-block: 20px;
-  color: var(--xr-fg-secondary);
+  color: var(--xr-fg-body);
   line-height: 1.65;
 }
 
