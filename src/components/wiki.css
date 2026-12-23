@@ -2033,20 +2033,15 @@ html .rp-doc-layout__sidebar .rp-sidebar-item[data-depth="3"] {
   --wiki-hover-x: calc(var(--wiki-sub-2) + 1px);
 }
 
-html .rp-doc-layout__sidebar .rp-sidebar-item:not(.rp-sidebar-group[data-depth="0"]):hover {
+html .rp-doc-layout__sidebar .rp-sidebar-item:not(.wiki-guide-menu > .rp-sidebar-group):hover {
   background: linear-gradient(var(--xr-hover), var(--xr-hover)) var(--wiki-hover-x) 0 / calc(100% - var(--wiki-hover-x)) 100% no-repeat;
 }
 
 /* ---- Sidebar: collapsible sections ------------------------------------------------------------------------------
-   The sidebar's sections are Rspress groups, so they open and close; their labels are mono capitals at the items' size,
-   in the main text color (white on dark, black on light), and their pages sit at the top level's indent, on the rail, as before. A section label's
-   arrow shows only while the pointer is over the label (or it has keyboard focus); a page with sub-pages always
-   shows its arrow. */
+   Section arrows stay visible at half opacity and brighten on hover or focus.
+   Pages with sub-pages keep their arrows at full opacity. */
 html .rp-doc-layout__sidebar .rp-sidebar-group[data-depth="0"] {
-  min-height: 0;
   margin-top: 16px;
-  padding-top: 8px;
-  padding-bottom: 4px;
   color: var(--rp-c-text-1);
   font: 400 14px/24px var(--xr-font-mono);
   text-transform: uppercase;
@@ -2057,7 +2052,7 @@ html .rp-doc-layout__sidebar .rp-sidebar-item.rp-sidebar-group[data-depth="0"]:h
 }
 
 html .rp-doc-layout__sidebar .rp-sidebar-group[data-depth="0"] .rp-sidebar-item__right {
-  opacity: 0;
+  opacity: .5;
   transition: opacity .15s;
 }
 

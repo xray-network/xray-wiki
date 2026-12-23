@@ -1273,8 +1273,9 @@ html .rp-doc .rp-codeblock__content--wrap-code code {
 /* The active search result uses the same fill as the primary button. */
 html .rp-suggest-item--current .rp-suggest-item__link { background-color: var(--xr-action); }
 
-html:root:is(.rp-dark, .dark) .rp-suggest-item--current :is(
-  .rp-suggest-item__link, .rp-suggest-item__icon, .rp-suggest-item__statement,
+html:root .rp-suggest-item--current .rp-suggest-item__link,
+html:root .rp-suggest-item--current .rp-suggest-item__container :is(
+  .rp-suggest-item__icon, .rp-suggest-item__statement,
   .rp-suggest-item__mark, .rp-suggest-item__title
 ) {
   color: var(--xr-on-action);
