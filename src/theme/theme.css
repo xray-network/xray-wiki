@@ -1326,6 +1326,8 @@ html .rp-sidebar-item--active::before {
   html .rp-doc-layout__sidebar {
     --wiki-rail-x: 16px;
     --wiki-bar-x: -5px;
+    padding-right: 6px;
+    scrollbar-gutter: auto;
   }
 }
 
@@ -1501,39 +1503,14 @@ html .rp-doc details:not(:where(.rp-not-doc *)) > :last-child:not(summary) {
   }
 }
 
-/* Scrollbars: one thin style everywhere (the page, the sidebar and outline, code blocks, the search panel, demos),
-   a thumb in the wiki's border tone on a clear track, in both themes (darker on hover where the browser draws
-   ::-webkit-scrollbar). Elements that hide their
-   scrollbar (scrolling tab rows) keep doing so: their own rules are more specific. */
-html,
-html *,
-html .rp-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: var(--xr-scrollbar) transparent;
+/* Reserve space for the browser's native page scrollbar. */
+html {
+  scrollbar-gutter: stable;
 }
 
-/* Browsers without scrollbar-color (Safari) draw the same: an 8px gutter, a 4px rounded thumb. */
-html ::-webkit-scrollbar,
-html .rp-scrollbar::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-html ::-webkit-scrollbar-track,
-html ::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-html ::-webkit-scrollbar-thumb,
-html .rp-scrollbar::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: 8px;
-  background: var(--xr-scrollbar) padding-box;
-}
-
-html ::-webkit-scrollbar-thumb:hover,
-html .rp-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--xr-scrollbar-hover) padding-box;
+/* Allow a 320px viewport to accommodate a classic scrollbar. */
+html body {
+  min-width: 0;
 }
 
 /* The top bar's left side never gives way: the logo and "Back to Wiki" keep their width and stay on one line, and

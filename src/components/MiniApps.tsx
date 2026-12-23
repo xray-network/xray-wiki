@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "@rspress/core/theme"
 import { REGISTRY, useRemote } from "./data"
 import { Arrow, Icon, RemoteState, Stats } from "./ui"
 
@@ -75,7 +76,7 @@ export function ChainDirectory() {
   return (
     <div className="wiki-view rp-not-doc">
       <div className="wiki-table__scroll wiki-networks">
-        <table>
+        <table aria-label="Network support and mini app activity">
           <thead>
             <tr>
               <th>Network</th>
@@ -86,17 +87,17 @@ export function ChainDirectory() {
             </tr>
           </thead>
           <tbody>
-            {Object.entries(networks).map(([id, [name, asset]]) => {
+            {Object.entries(networks).map(([id, { name, asset }]) => {
               const apps = remote.data?.filter((app) => app.blockchains.includes(id))
               return (
                 <tr key={id}>
                   <td>
-                    <a className="wiki-link" href={`/blockchains/${id}`}>
+                    <Link className="wiki-link" href={`/blockchains/${id}`}>
                       {name}
-                    </a>
+                    </Link>
                   </td>
                   <td>{asset}</td>
-                  <td data-label="XRAY/App">{id === "cardano" ? "Available" : "In development"}</td>
+                  <td data-label="XRAY/App">{id === "cardano" ? "Available" : "—"}</td>
                   <td data-label="Mini apps">{apps?.length ?? "—"}</td>
                   <td data-label="Sessions · 30 days">{apps?.length ? commas(sessions(apps)) : "—"}</td>
                 </tr>

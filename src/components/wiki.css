@@ -1896,6 +1896,112 @@ a.wiki-card[data-featured]:hover {
   }
 }
 
+/* The filter spans the sidebar rail, like the section filters in XRAY/Design. */
+.wiki-search:is(.wiki-sidebar-filter, .wiki-sidebar-back) {
+  flex: none;
+  height: 36px;
+  margin-left: calc(var(--wiki-bar-x) - 8.5px);
+  padding-inline: 12px 6px;
+  border-color: var(--xr-border);
+  border-radius: 10px;
+  background: var(--xr-chip);
+}
+
+html:root:is(.rp-dark, .dark) :is(.wiki-sidebar-filter, .wiki-sidebar-back) {
+  background: color-mix(in srgb, var(--xr-chip) 50%, var(--wiki-sidebar-surface));
+}
+
+.wiki-sidebar-back {
+  margin-bottom: 8px;
+  color: var(--xr-fg);
+  font: 500 13px/1 var(--xr-font-sans);
+  text-decoration: none;
+}
+
+.wiki-sidebar-back svg {
+  transform: rotate(180deg);
+}
+
+.wiki-sidebar-back:is(:hover, :focus-visible) {
+  color: var(--xr-link);
+  border-color: currentColor;
+}
+
+.wiki-sidebar-filter:focus-within {
+  border-color: var(--xr-link);
+}
+
+.wiki-sidebar-filter input {
+  height: 100%;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* The outer border carries the focus indicator. */
+.wiki-sidebar-filter input:focus-visible {
+  outline: none;
+}
+
+.wiki-sidebar-filter input::placeholder {
+  color: var(--xr-fg-muted);
+}
+
+.wiki-sidebar-filter button,
+.wiki-sidebar-filter kbd {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+.wiki-sidebar-filter button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wiki-sidebar-filter button:hover {
+  color: var(--xr-fg);
+}
+
+.wiki-sidebar-filter kbd {
+  min-width: 20px;
+  height: 20px;
+  margin-inline-end: 4px;
+  padding: 0 5px;
+  border-color: var(--xr-border);
+  border-radius: 5px;
+  line-height: 1;
+}
+
+.wiki-sidebar-filter:focus-within kbd {
+  display: none;
+}
+
+@media (hover: none) {
+  .wiki-sidebar-filter kbd { display: none; }
+}
+
+.wiki-sidebar-empty {
+  margin: 16px 0 0 var(--wiki-top-x);
+  color: var(--xr-fg-muted);
+  font-size: 13px;
+}
+
+html .rp-doc-layout__sidebar .wiki-guide-menu .rp-sidebar-group[data-depth="0"] {
+  cursor: default;
+  margin-top: 24px;
+}
+
+html .rp-doc-layout__sidebar .wiki-sidebar-filter + :is(.rp-sidebar-group[data-depth="0"], .wiki-sidebar-empty) {
+  margin-top: 24px;
+}
+
 /* ---- Sidebar: items touch ------------------------------------------------------------------------------------
    No gap between sidebar rows: the theme's 2px gap above each item goes into the item (36px + 2px = 38px), so the
    list keeps its length and the click area covers it all. The current page's bar runs the item's full height. */
@@ -1912,10 +2018,10 @@ html .rp-doc-layout__sidebar .rp-sidebar-item--active::before {
 }
 
 /* Hover: a fill from just right of the row's line (the main rail, or a sub-page level's line) to the right edge, square on the left
-   and fully round on the right. Section labels take none. --wiki-hover-x: where the fill starts inside an item. */
+   and rounded on the right. Keep the 38px single-line row’s radius when the label wraps. */
 html .rp-doc-layout__sidebar .rp-sidebar-item {
   --wiki-hover-x: max(0px, calc(var(--wiki-bar-x) + 2px));
-  border-radius: 0 999px 999px 0;
+  border-radius: 0 19px 19px 0;
   background: none;
 }
 
@@ -1944,11 +2050,6 @@ html .rp-doc-layout__sidebar .rp-sidebar-group[data-depth="0"] {
   color: var(--rp-c-text-1);
   font: 400 14px/24px var(--xr-font-mono);
   text-transform: uppercase;
-}
-
-/* The first label starts the list: no room above it. */
-html .rp-doc-layout__sidebar .rp-sidebar-group[data-depth="0"]:first-child {
-  margin-top: 0;
 }
 
 html .rp-doc-layout__sidebar .rp-sidebar-item.rp-sidebar-group[data-depth="0"]:hover {
@@ -2044,40 +2145,9 @@ html .rp-doc-layout__sidebar .rp-sidebar-item--group-item .rp-sidebar-item__left
   display: none;
 }
 
-/* The sidebar's scrollbar shows only while the pointer is over the sidebar (or focus is inside it). Its gutter
-   stays, so nothing moves when it appears. */
-html .rp-doc-layout__sidebar.rp-scrollbar {
-  scrollbar-color: transparent transparent;
-}
-
-html .rp-doc-layout__sidebar.rp-scrollbar:is(:hover, :focus-within) {
-  scrollbar-color: var(--xr-scrollbar) transparent;
-}
-
-html .rp-doc-layout__sidebar.rp-scrollbar::-webkit-scrollbar-thumb {
-  background: transparent;
-}
-
-html .rp-doc-layout__sidebar.rp-scrollbar:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
-  background: var(--xr-scrollbar) padding-box;
-}
-
-html .rp-doc-layout__sidebar.rp-scrollbar:is(:hover, :focus-within)::-webkit-scrollbar-thumb:hover {
-  background: var(--xr-scrollbar-hover) padding-box;
-}
-
-/* Sidebar page color and scrollbars. Scrollbars, everywhere: fainter than the theme's, one step down in both themes (the thumb in the border tone, a
-   step up on hover). :root twice outranks the theme's own token rules, which load after this file. */
+/* Keep sidebar page names muted in both themes. */
 html:root:root {
-  /* Sidebar pages: the muted text gray instead of the secondary one (#a5a4a4 on dark, #727170 on light). */
   --spectre-sidebar-item: var(--xr-fg-muted);
-  --xr-scrollbar: var(--xr-sand-200);
-  --xr-scrollbar-hover: var(--xr-sand-300);
-}
-
-html:root:root:is(.rp-dark, .dark) {
-  --xr-scrollbar: var(--xr-night-border);
-  --xr-scrollbar-hover: var(--xr-night-border-strong);
 }
 
 /* ---- 404 -------------------------------------------------------------------------------------------------------
@@ -2391,8 +2461,7 @@ html .wiki-cookies p a {
 }
 
 /* ---- Sidebar: external links -----------------------------------------------------------------------------------
-   A sidebar link to another site (it opens in a new tab) ends in the same ↗ as <Arrow out /> (ui.tsx), drawn as a
-   mask in the text color, right after the text. */
+   Only links that open a new tab use the external arrow from <Arrow out /> (ui.tsx). */
 html .rp-doc-layout__sidebar .rp-sidebar-item[target="_blank"] {
   justify-content: flex-start;
 }

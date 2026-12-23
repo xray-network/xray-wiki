@@ -1,10 +1,10 @@
 # Former overview URLs on the network wiki.
 /products/mini-apps /mini-apps/ 301
-/products/xray-graph /xray-graph 301
-/products/xray-stake /xray-stake 301
+/products/xray-graph /mini-apps/xray-graph/ 301
+/products/xray-stake /mini-apps/xray-stake/ 301
 /developers/blockchain-data-api /developers/xray-graph-api 301
-/js/ /xray-libs/js/ 301
-/cardano-lib/ /xray-libs/cardano-lib/ 301
+/js/ /developers/xray-libs/js/ 301
+/cardano-lib/ /developers/xray-libs/cardano-lib/ 301
 
 # After the mini app Workers move, requests for their old paths reach the network Worker.
 /mini-apps/ai /mini-apps/xray-ai/ 301
@@ -32,3 +32,21 @@
 /mini-apps/minterr/* /mini-apps/xray-minterr/:splat 301
 /mini-apps/stake/* /mini-apps/xray-stake/:splat 301
 /mini-apps/swap/* /mini-apps/xray-swap/:splat 301
+
+# Former wiki roots and deep links.
+/xray-token /products/xray-token/ 301
+/xray-token/ /products/xray-token/ 301
+/xray-graph /mini-apps/xray-graph/ 301
+/xray-graph/* /mini-apps/xray-graph/:splat 301
+/xray-stake /mini-apps/xray-stake/ 301
+/xray-stake/* /mini-apps/xray-stake/:splat 301
+/xray-app /products/xray-app/ 301
+/xray-app/* /products/xray-app/:splat 301
+/xray-libs /developers/xray-libs/ 301
+/xray-libs/* /developers/xray-libs/:splat 301
+/design /developers/xray-design/ 301
+/design/* /developers/xray-design/:splat 301
+/spectre /developers/xray-spectre/ 301
+/spectre/* /developers/xray-spectre/:splat 301
+/developers/mini-app-template-react /developers/xray-mini-app-template-react/ 301
+/developers/mini-app-template-react/* /developers/xray-mini-app-template-react/:splat 301

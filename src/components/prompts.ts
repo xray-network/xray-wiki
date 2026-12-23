@@ -1,13 +1,13 @@
 const wiki = "https://wiki.xraynetwork.io"
 const developers = wiki + "/developers/"
 const github = "https://github.com/xray-network/"
-const template = developers + "mini-app-template-react"
+const template = developers + "xray-mini-app-template-react/"
 const templateRepo = github + "xray-mini-app-template-react"
-const sdk = wiki + "/xray-libs/js/"
+const sdk = developers + "xray-libs/js/"
 const bridge = github + "xray-libs/tree/main/js/xray-js-mini-app-bridge"
-const builder = developers + "publish-mini-app"
-const design = wiki + "/design/"
-const spectre = wiki + "/spectre/"
+const builder = developers + "build-mini-app"
+const design = developers + "xray-design/"
+const spectre = developers + "xray-spectre/"
 const graph = developers + "xray-graph-api"
 const graphCatalog = "https://graph.xray.app/explore"
 const graphSchema = "https://graph.xray.app/output/api/openapi.json"
@@ -125,7 +125,7 @@ export const prompts = {
       "Help me prepare my XRAY mini app for publishing.",
       "what my app does and which checks I’ve already completed",
       "suggest a prioritized checklist for bridge integration, metadata, icons, supported blockchains, responsive layouts and the production build. Separate documented requirements from recommendations. Leave publishing to me.",
-      [builder, developers + "mini-app-registry-api", registrySchema]
+      [developers + "publish-mini-app", developers + "mini-app-registry-api", registrySchema]
     ),
     prompt(
       "Debug in Builder",

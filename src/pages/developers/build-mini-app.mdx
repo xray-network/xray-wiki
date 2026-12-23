@@ -1,0 +1,52 @@
+---
+title: "Build Mini App"
+description: "Set up a mini app, connect to XRAY/App and test account changes in XRAY/Builder."
+---
+
+import { AskAI } from "../../components/AskAI"
+
+# Build Mini App
+
+A mini app runs in a frame inside [XRAY/App](https://wiki.xraynetwork.io/products/xray-app/). The Mini App Bridge provides the selected account and network. XRAY/App handles signing requests.
+
+## Set up the project
+
+The [React template](https://wiki.xraynetwork.io/developers/xray-mini-app-template-react/#get-started) includes React Router, TypeScript and examples of the bridge APIs. It requires Git and Node.js 22.22.0 or newer. Follow the template setup guide to install dependencies and start the development server.
+
+For an existing web app, install the [XRAY/Libs SDK](https://wiki.xraynetwork.io/developers/xray-libs/) with `npm install @xray-network/xray-js`. The development server must allow the app to load in a frame.
+
+## Ask AI
+
+<AskAI topic="template" />
+
+## Connect your development server
+
+1. Copy the full local URL from the terminal. The React template normally runs at `http://localhost:7220/`.
+2. Open [XRAY/Builder](https://xray.app/xray/builder) in XRAY/App and choose **New project**.
+3. Enter a unique project name and the development URL, including the port. Select **Create project** and open the preview.
+
+Keep your development server running. The URL must be reachable from the device running XRAY/App, and the page must allow embedding.
+
+## Debug inside XRAY/App
+
+Open **Event Log** in the preview panel to inspect SDK requests, responses and events. To check the connection, run this code in your mini app’s browser entry point with the [XRAY/Libs SDK](https://wiki.xraynetwork.io/developers/xray-libs/) installed.
+
+```js title="JavaScript" wrapCode
+import { clientPlatformV1 } from "@xray-network/xray-js/mini-app-bridge"
+
+const status = await clientPlatformV1.getStatus()
+if (status.ok) {
+  console.log("Host", status.payload.host)
+  console.log("Account context", status.context)
+} else {
+  console.error(status.error.code, status.error.message)
+}
+```
+
+Look for `getStatus` in the log. When the host replies with `xray.app`, Builder shows **Connected to XRAY**. A `null` account context means no account is selected. Use **Reload preview** to start a fresh session after a change.
+
+## Test account changes
+
+Switch accounts in XRAY/App. Check that the mini app updates its network and balance displays and handles a disconnected account. The [React example](https://wiki.xraynetwork.io/developers/xray-mini-app-template-react/#show-the-selected-network) shows how the bridge updates the selected network.
+
+After testing, [prepare the production build](/developers/publish-mini-app).

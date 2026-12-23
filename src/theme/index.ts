@@ -30,6 +30,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) =>
 )
 Link.displayName = "Link"
 
+export { Sidebar } from "./Sidebar"
 export * from "@rspress/core/theme-original"
 
 // The 404 page: the wiki's own (src/components/NotFound.tsx), in place of Rspress's.

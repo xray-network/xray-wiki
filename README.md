@@ -2,16 +2,15 @@
 
 Public URL: https://wiki.xraynetwork.io/
 
-This independent Rspress app uses the SPECTRE docs structure, theme, and animated hero (`src/theme`, shared with
-the other XRAY wikis, such as `xray-mini-app-graph/wiki`; keep it identical to them).
-The home page and sidebar list XRAY/App, XRAY/Vault, XRAY/ID and XRAY/Token under `/products/`.
-The Mini Apps section includes an overview, a registry directory and two short introductions at
-`/xray-graph` and `/xray-stake`. The network pages, including Tokenomics, stay at the top level.
-Developer tools and APIs live under `/developers/`.
+The network wiki contains network information, product and mini app directories, blockchain guides,
+developer workflows and API references. Standalone project wikis own the product and tool documentation.
+The developer guides at `/developers/build-mini-app` and `/developers/publish-mini-app` cover setup,
+testing and release preparation. Live usage and pool data are available at `/stats#graph` and `/stats#stake`.
 
 ## Pages and data
 
 - `rspress.config.ts` lists the sidebar sections (XRAY/Network, Products, Mini Apps, Blockchains, Developers, Legal).
+- The main wiki serves `/blockchains` and all seven guides under `/blockchains/<id>`. Each guide’s sidebar uses its second-level headings. The overview keeps the main menu.
 - The English pages adapt the content of `../homepage/packages/frontend/app` to the wiki. Explanations and headings
   are static MDX. Data comes from the same public APIs as the homepage, with no sibling checkout required to build.
 - React views in `src/components` share browser requests by URL for each page load. Failed requests can be retried.
@@ -43,16 +42,19 @@ through the fallback `wiki.xraynetwork.io/*` route. Rspress builds with base `/`
 
 ## Wiki directory
 
-Every project wiki has its own Rspress build, lockfile, and Wrangler Worker. The directory
-links use full URLs so navigation loads each destination app with its own router.
+Project wikis have independent Cloudflare Workers. Links between wikis load the destination in the same tab.
 
 | Project | Path | Worker |
 | --- | --- | --- |
 | XRAY/Network (this wiki) | `/` | `wiki-xray-network-docs` |
-| XRAY/App | `/xray-app/` | `wiki-xray-app-docs` |
-| XRAY/Libs | `/xray-libs/` | `wiki-xray-libs-docs` |
-| XRAY/Design | `/design/` | `wiki-xray-design-docs` |
-| XRAY/Spectre | `/spectre/` | `wiki-xray-spectre-docs` |
+| XRAY/App | `/products/xray-app/` | `wiki-xray-app-docs` |
+| XRAY/Vault | `/products/xray-vault/` | `wiki-xray-vault-docs` |
+| XRAY/ID | `/products/xray-id/` | `wiki-xray-id-docs` |
+| XRAY/Token | `/products/xray-token/` | `wiki-xray-token-docs` |
+| Mini App Template React | `/developers/xray-mini-app-template-react/` | `wiki-xray-mini-app-template-react-docs` |
+| XRAY/Libs | `/developers/xray-libs/` | `wiki-xray-libs-docs` |
+| XRAY/Design | `/developers/xray-design/` | `wiki-xray-design-docs` |
+| XRAY/Spectre | `/developers/xray-spectre/` | `wiki-xray-spectre-docs` |
 | Brand | `/brand/` | `wiki-xray-brand-docs` |
 | Incidents | `/incidents/` | `incidents-prod` |
 | AI | `/mini-apps/xray-ai/` | `wiki-xray-mini-app-ai-docs` |

@@ -4,7 +4,7 @@ import { networks } from "./networks"
 import { Chart } from "./Chart"
 import { Dataset, Source } from "./Dataset"
 import { GRAPH_API, REGISTRY, STATS_API, useRemote } from "./data"
-import { bytes, commas, compact, day, decimal, percent, truncate, usd } from "./format"
+import { bytes, commas, compact, day, percent, truncate, usd } from "./format"
 import type {
   Cached,
   Cardano,
@@ -29,14 +29,14 @@ export function HomeFacts() {
   const git = useRemote<Cached<Development>>(STATS_API + "/git")
   const facts = [
     ["Mini apps", "/mini-apps/list", apps.data?.items.length],
-    ["XRAY price", "/products/xray-token", usd(token.data?.data.market?.price_usd, 8)],
-    ["Graph requests", "/xray-graph", graph.data && compact(graph.data.request_count)],
+    ["XRAY price", "/products/xray-token/", usd(token.data?.data.market?.price_usd, 8)],
+    ["Graph requests", "/stats#graph", graph.data && compact(graph.data.request_count)],
     [
       "Pool stake",
-      "/xray-stake#pools",
+      "/stats#stake",
       pools.data && <CardanoValue lovelace={pools.data.data.live_stake} price={price} />,
     ],
-    ["Holding addresses", "/products/xray-token", token.data && commas(token.data.data.holders.addresses)],
+    ["Holding addresses", "/products/xray-token/", token.data && commas(token.data.data.holders.addresses)],
     ["Commits · 90 days", "/developers/", git.data && commas(git.data.data.commits_count)],
   ] as const
   return (
@@ -53,87 +53,39 @@ export function HomeFacts() {
   )
 }
 
-export function TokenFigures({ details = false, brief = false }: { details?: boolean; brief?: boolean }) {
+export function TokenFigures({ brief = false }: { brief?: boolean }) {
   return (
     <Dataset<StatsToken> path="/token">
       {(token) => {
         const market = token.market
         const change = market?.price_change_24h
-        const identifiers = [
-          ["Policy ID", token.policy_id],
-          ["Fingerprint", token.fingerprint],
-        ]
         return (
-          <>
-            <Stats
-              items={[
-                {
-                  label: "XRAY price",
-                  value: usd(market?.price_usd, 8),
-                  help: change == null ? undefined : `${change > 0 ? "+" : ""}${percent(change)} over 24 hours`,
-                },
-                { label: "Market cap", value: usd(market?.market_cap_usd) },
-                {
-                  label: "Holding addresses",
-                  value: commas(token.holders.addresses),
-                  help: `${commas(token.holders.staked_wallets)} staked wallets`,
-                },
-                ...(brief
-                  ? []
-                  : [
-                      { label: "Fully diluted value", value: usd(market?.fully_diluted_usd) },
-                      {
-                        label: "Circulating supply",
-                        value: `${compact(token.supply.circulating)} XRAY`,
-                        help: `${percent(token.supply.circulating_pct)} of total supply`,
-                      },
-                      { label: "Transactions", value: commas(token.total_transactions) },
-                    ]),
-              ]}
-            />
-            {details && (
-              <dl className="wiki-pairs">
-                <div>
-                  <dt>Ticker</dt>
-                  <dd>XRAY</dd>
-                </div>
-                <div>
-                  <dt>Fixed supply</dt>
-                  <dd>{commas(token.supply.total)} XRAY</dd>
-                </div>
-                <div>
-                  <dt>Circulating</dt>
-                  <dd>{commas(token.supply.circulating)} XRAY</dd>
-                </div>
-                <div>
-                  <dt>Decimals</dt>
-                  <dd>{token.decimals}</dd>
-                </div>
-                <div>
-                  <dt>Price in ADA</dt>
-                  <dd>{market?.price_ada == null ? "—" : `${decimal(market.price_ada, 8)} ADA`}</dd>
-                </div>
-                <div>
-                  <dt>Mint transaction</dt>
-                  <dd>
-                    <a className="wiki-link" href={`https://cardanoscan.io/transaction/${token.minting_tx_hash}`}>
-                      {day(token.creation_time)}
-                    </a>
-                  </dd>
-                </div>
-                {identifiers.map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>
-                      <Copyable copy={value}>
-                        <code className="wiki-hash">{value}</code>
-                      </Copyable>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </>
+          <Stats
+            items={[
+              {
+                label: "XRAY price",
+                value: usd(market?.price_usd, 8),
+                help: change == null ? undefined : `${change > 0 ? "+" : ""}${percent(change)} over 24 hours`,
+              },
+              { label: "Market cap", value: usd(market?.market_cap_usd) },
+              {
+                label: "Holding addresses",
+                value: commas(token.holders.addresses),
+                help: `${commas(token.holders.staked_wallets)} staked wallets`,
+              },
+              ...(brief
+                ? []
+                : [
+                    { label: "Fully diluted value", value: usd(market?.fully_diluted_usd) },
+                    {
+                      label: "Circulating supply",
+                      value: `${compact(token.supply.circulating)} XRAY`,
+                      help: `${percent(token.supply.circulating_pct)} of total supply`,
+                    },
+                    { label: "Transactions", value: commas(token.total_transactions) },
+                  ]),
+            ]}
+          />
         )
       }}
     </Dataset>
@@ -234,13 +186,13 @@ export function BlockchainStats({ stake = false, list = false }: { stake?: boole
     <WikiTabs
       className="wiki-chains rp-not-doc"
       label={stake ? "Staking by blockchain" : "Network activity by blockchain"}
-      labels={chains.map(([, [name]]) => name)}
-      panels={chains.map(([id, [name, asset]]) => {
+      labels={chains.map(([, { name }]) => name)}
+      panels={chains.map(([id, { name, asset }]) => {
         if (id === "cardano") {
           return stake ? (
             <>
               <Pools list={list} />
-              <h3 id={list ? "pool-history" : "delegators-and-blocks-per-epoch"}>Delegators and blocks per epoch</h3>
+              <h3 id="delegators-and-blocks-per-epoch">Delegators and blocks per epoch</h3>
               <p>
                 Each bar covers one Cardano epoch. Compare delegating wallets with blocks produced by XRAY/Network pools
                 over the latest 73 epochs.

@@ -68,8 +68,6 @@ html:root {
   --xr-border: var(--xr-sand-200);
   --xr-border-strong: var(--xr-sand-300);
   --xr-grid-line: rgb(0 0 0 / .09);    /* dashed guides */
-  --xr-scrollbar: var(--xr-sand-300);    /* scrollbar thumb */
-  --xr-scrollbar-hover: var(--xr-sand-400);
   --xr-fg: var(--xr-black);              /* headings, names, values; reading text is the secondary step */
   --xr-fg-secondary: var(--xr-sand-600);
   --xr-fg-muted: var(--xr-sand-500);
@@ -106,8 +104,6 @@ html:root:is(.rp-dark, .dark) {
   --xr-border: var(--xr-night-border);
   --xr-border-strong: var(--xr-night-border-strong);
   --xr-grid-line: rgb(255 255 255 / .11);
-  --xr-scrollbar: var(--xr-night-border-strong);
-  --xr-scrollbar-hover: var(--xr-sand-600);
   --xr-fg: var(--xr-white);
   --xr-fg-secondary: #c2c1c0;
   --xr-fg-muted: var(--xr-sand-400);

@@ -1,12 +1,13 @@
 import { defineConfig } from "@rspress/core"
+import { networks } from "./src/components/networks"
 
 const sidebar = [
-  { text: "Home", link: "/" },
   {
     text: "XRAY/Network",
     collapsible: true,
     collapsed: false,
     items: [
+      { text: "Overview", link: "/" },
       { text: "About", link: "/about" },
       { text: "Tokenomics", link: "/tokenomics" },
       { text: "Roadmap", link: "/roadmap" },
@@ -20,18 +21,10 @@ const sidebar = [
     collapsed: true,
     items: [
       { text: "Overview", link: "/products/" },
-      {
-        text: "XRAY/App",
-        collapsible: true,
-        collapsed: true,
-        items: [
-          { text: "Overview", link: "/products/xray-app" },
-          { text: "Get the App", link: "/products/xray-app/get-the-app" },
-        ],
-      },
-      { text: "XRAY/Vault", link: "/products/xray-vault" },
-      { text: "XRAY/ID", link: "/products/xray-id" },
-      { text: "XRAY/Token", link: "/products/xray-token" },
+      { text: "XRAY/App", link: "/products/xray-app/" },
+      { text: "XRAY/Vault", link: "/products/xray-vault/" },
+      { text: "XRAY/ID", link: "/products/xray-id/" },
+      { text: "XRAY/Token", link: "/products/xray-token/" },
     ],
   },
   {
@@ -41,8 +34,8 @@ const sidebar = [
     items: [
       { text: "Overview", link: "/mini-apps/" },
       { text: "Mini Apps List", link: "/mini-apps/list" },
-      { text: "XRAY/Graph", link: "/xray-graph" },
-      { text: "XRAY/Stake", link: "/xray-stake" },
+      { text: "XRAY/Graph", link: "/mini-apps/xray-graph/" },
+      { text: "XRAY/Stake", link: "/mini-apps/xray-stake/" },
     ],
   },
   {
@@ -50,14 +43,8 @@ const sidebar = [
     collapsible: true,
     collapsed: true,
     items: [
-      { text: "Overview", link: "/blockchains/" },
-      { text: "Cardano", link: "/blockchains/cardano" },
-      { text: "Midnight", link: "/blockchains/midnight" },
-      { text: "Bitcoin", link: "/blockchains/bitcoin" },
-      { text: "Ethereum", link: "/blockchains/ethereum" },
-      { text: "Base", link: "/blockchains/base" },
-      { text: "Solana", link: "/blockchains/solana" },
-      { text: "TON", link: "/blockchains/ton" },
+      { text: "Overview", link: "/blockchains" },
+      ...Object.entries(networks).map(([id, { name }]) => ({ text: name, link: `/blockchains/${id}` })),
     ],
   },
   {
@@ -67,15 +54,23 @@ const sidebar = [
     items: [
       { text: "Get Started", link: "/developers/" },
       {
+        text: "Mini Apps",
+        collapsible: true,
+        collapsed: true,
+        items: [
+          { text: "Build Mini App", link: "/developers/build-mini-app" },
+          { text: "Publish Mini App", link: "/developers/publish-mini-app" },
+          { text: "Mini App Template React", link: "/developers/xray-mini-app-template-react/" },
+        ],
+      },
+      {
         text: "Tools",
         collapsible: true,
         collapsed: true,
         items: [
-          { text: "XRAY/Libs SDK", link: "/developers/xray-libs" },
-          { text: "XRAY/Design", link: "/developers/xray-design" },
-          { text: "XRAY/Spectre", link: "/developers/xray-spectre" },
-          { text: "Mini App Template React", link: "/developers/mini-app-template-react" },
-          { text: "Publish Mini App", link: "/developers/publish-mini-app" },
+          { text: "XRAY/Libs SDK", link: "/developers/xray-libs/" },
+          { text: "XRAY/Design", link: "/developers/xray-design/" },
+          { text: "XRAY/Spectre", link: "/developers/xray-spectre/" },
         ],
       },
       {

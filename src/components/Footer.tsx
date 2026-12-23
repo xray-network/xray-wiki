@@ -26,19 +26,15 @@ const LEGAL = "Legal"
 
 /**
  * Every column of the footer, read from the sidebar so the two never disagree: one per sidebar section, its pages in
- * order. A group inside a section (XRAY/Token, XRAY/App, Platform APIs) stays in the section's column, its pages in
- * place, the group's "Overview" named after the group. Pages at the top level (Home) open the first column.
+ * order. A group inside a section (Mini Apps, Tools, APIs) stays in the section's column, its pages in
+ * place, the group's "Overview" named after the group.
  * The legal pages are left out of the columns and returned apart.
  */
 function useColumns(): { columns: Column[]; legal: Column["links"] } {
   const sidebar = useSidebar() as Node[]
   const columns: Column[] = []
-  const loose: Column["links"] = []
   for (const node of sidebar) {
-    if (!node.items) {
-      if (node.link && node.text) loose.push({ text: node.text, link: node.link })
-      continue
-    }
+    if (!node.items) continue
     const column: Column = { title: node.text ?? "", links: [] }
     for (const item of node.items) {
       if (item.items) {
@@ -51,7 +47,6 @@ function useColumns(): { columns: Column[]; legal: Column["links"] } {
     }
     columns.push(column)
   }
-  if (columns[0]) columns[0].links.unshift(...loose)
   const legal = columns.find((column) => column.title === LEGAL)?.links ?? []
   return { columns: columns.filter((column) => column.title !== LEGAL && column.links.length > 0), legal }
 }

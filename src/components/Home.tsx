@@ -80,25 +80,29 @@ const SECTIONS: Section[] = [
       {
         title: "XRAY/App",
         tag: "App",
-        href: "/products/xray-app",
+        href: "/products/xray-app/",
+        wiki: true,
         text: "View balances, transactions and mini apps for each account.",
       },
       {
         title: "XRAY/Vault",
         tag: "Signing",
-        href: "/products/xray-vault",
+        href: "/products/xray-vault/",
+        wiki: true,
         text: "Remote transaction signing for connected wallets and apps.",
       },
       {
         title: "XRAY/ID",
         tag: "Identity",
-        href: "/products/xray-id",
+        href: "/products/xray-id/",
+        wiki: true,
         text: "An NFT name for receiving payments and sharing a personal page.",
       },
       {
         title: "XRAY/Token",
         tag: "Token",
-        href: "/products/xray-token",
+        href: "/products/xray-token/",
+        wiki: true,
         text: "Token utility, supply and distribution on Cardano.",
       },
     ],
@@ -126,13 +130,15 @@ const SECTIONS: Section[] = [
       {
         title: "XRAY/Graph",
         tag: "API Marketplace",
-        href: "/xray-graph",
+        href: "/mini-apps/xray-graph/",
+        wiki: true,
         text: "Compare API providers, check endpoint pricing and track usage.",
       },
       {
         title: "XRAY/Stake",
         tag: "Staking",
-        href: "/xray-stake",
+        href: "/mini-apps/xray-stake/",
+        wiki: true,
         text: "Compare pool stake in USD and track delegation rewards by blockchain.",
       },
     ],
@@ -141,13 +147,13 @@ const SECTIONS: Section[] = [
     id: "blockchains",
     title: "Blockchain support",
     lead: "Explore native assets, accounts and mini apps by network.",
-    more: { label: "All blockchains", href: "/blockchains/" },
+    more: { label: "All blockchains", href: "/blockchains" },
     featured: true,
     cards: [
       {
         title: "Blockchains",
         tag: "Overview",
-        href: "/blockchains/",
+        href: "/blockchains",
         text: "Compare network support and mini app activity.",
       },
       {
@@ -180,9 +186,29 @@ const SECTIONS: Section[] = [
         text: "Choose an SDK, start a mini app or connect to an API.",
       },
       {
+        title: "Build Mini App",
+        tag: "Guide",
+        href: "/developers/build-mini-app",
+        text: "Connect a project to XRAY/App and test it in XRAY/Builder.",
+      },
+      {
+        title: "Publish Mini App",
+        tag: "Guide",
+        href: "/developers/publish-mini-app",
+        text: "Prepare the production build, hosting and catalog details.",
+      },
+      {
+        title: "Mini App Template React",
+        tag: "Template",
+        href: "/developers/xray-mini-app-template-react/",
+        wiki: true,
+        text: "A React and TypeScript starter project with Mini App Bridge examples.",
+      },
+      {
         title: "XRAY/Libs SDK",
         tag: "SDK",
-        href: "/developers/xray-libs",
+        href: "/developers/xray-libs/",
+        wiki: true,
         text: "XRAY/JS and the protocol libraries for TypeScript.",
       },
       {
@@ -194,13 +220,15 @@ const SECTIONS: Section[] = [
       {
         title: "XRAY/Design",
         tag: "UI kit",
-        href: "/developers/xray-design",
+        href: "/developers/xray-design/",
+        wiki: true,
         text: "A design protocol and copy-in UI kit for agents, in HTML and React.",
       },
       {
         title: "XRAY/Spectre",
         tag: "Agent protocol",
-        href: "/developers/xray-spectre",
+        href: "/developers/xray-spectre/",
+        wiki: true,
         text: "Plans, code, evidence and your decisions, kept in step by your coding agent.",
       },
     ],
@@ -309,7 +337,7 @@ export function HomeSections() {
                       {card.text && <p>{card.text}</p>}
                       <span className="wiki-card__more">
                         {card.wiki ? projectLabels.docs : "Read more"} <span aria-hidden="true">
-                          <Arrow out={card.wiki} />
+                          <Arrow out={isOutside(card.href)} />
                         </span>
                       </span>
                     </To>
