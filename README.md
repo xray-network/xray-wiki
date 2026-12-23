@@ -84,5 +84,4 @@ The network Worker serves `/mini-apps/`, `/mini-apps/list` and the Wiki mini app
 for example `/mini-apps/xray-graph` and `/mini-apps/xray-graph/*`. Its Rspress base and output
 directory must match that prefix. Use full page loads between wikis so the destination router starts.
 
-Publish the updated project Workers before the main wiki and homepage. Once the old Worker routes
-are released, `src/pages/public/_redirects` forwards old bookmarks to the new paths.
+Publish the updated project Workers before the main wiki and homepage.
